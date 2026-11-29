@@ -126,6 +126,9 @@ The preview repeats what the thumb announces once it is pressed, so it is `aria-
 
 - Each thumb is a native range input, so the value and the range are the browser's to announce.
 - Arrow keys move by `step`, <kbd>Home</kbd> and <kbd>End</kbd> jump to the ends.
+- Under a right-to-left locale a horizontal slider runs from the right, so the minimum is at the
+  right end, the fill grows leftwards, and <kbd>←</kbd> raises the value. The root carries the
+  locale's `dir`, so the track's ends follow it even where nothing else on the page says so.
 - Give the slider a `Label`, or an `aria-label` when there is no room for one. A two-thumb slider
   labels each end from the group, so a reader hears which end they are moving.
 

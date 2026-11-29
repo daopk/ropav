@@ -81,8 +81,8 @@ export interface SliderTrackSlotProps extends SliderSlotProps {
   hoverValue: number | null;
   /**
    * Where `hoverValue` sits along the track, from 0 to 1, or `null` with it. A child of the track
-   * placed at this fraction of its width (its height, from the bottom, when vertical) sits where
-   * the thumb would land.
+   * placed at this fraction of its width (from the right in a right-to-left slider; of its height,
+   * from the bottom, when vertical) sits where the thumb would land.
    */
   hoverPercent: number | null;
 }

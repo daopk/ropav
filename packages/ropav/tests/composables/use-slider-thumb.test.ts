@@ -22,6 +22,7 @@ const setup = (
     onChangeEnd?: (value: number | number[]) => void;
     orientation?: "horizontal" | "vertical";
     step?: number;
+    direction?: "ltr" | "rtl";
   } = {},
 ) => {
   const track = document.createElement("div");
@@ -66,6 +67,7 @@ const setup = (
     });
 
     return useSliderThumb({
+      direction: options.direction,
       id: "slider-0",
       index: options.index,
       inputEl,
@@ -214,9 +216,45 @@ describe("useSliderThumb", () => {
 
       dispose();
     });
+
+    it("turns the position around in a right-to-left layout", () => {
+      const { dispose, thumbState } = setup({ defaultValue: 25, direction: "rtl" });
+
+      // A quarter of the way from the right is three quarters of the way from the left.
+      expect(thumbState.thumbStyle.value.left).toBe("75%");
+
+      dispose();
+    });
+
+    it("leaves a vertical slider alone in a right-to-left layout", () => {
+      const { dispose, thumbState } = setup({
+        defaultValue: 25,
+        direction: "rtl",
+        orientation: "vertical",
+      });
+
+      expect(thumbState.thumbStyle.value.top).toBe("75%");
+
+      dispose();
+    });
   });
 
   describe("keyboard", () => {
+    it("turns left and right around in a right-to-left layout, and leaves up and down", () => {
+      const { dispose, state, thumb } = setup({ defaultValue: 50, direction: "rtl", step: 5 });
+
+      key(thumb, "ArrowRight");
+      expect(state.values.value).toEqual([45]);
+
+      key(thumb, "ArrowLeft");
+      expect(state.values.value).toEqual([50]);
+
+      key(thumb, "ArrowUp");
+      expect(state.values.value).toEqual([55]);
+
+      dispose();
+    });
+
     it("steps with the arrows", () => {
       const { dispose, state, thumb } = setup({ defaultValue: 50, step: 5 });
 

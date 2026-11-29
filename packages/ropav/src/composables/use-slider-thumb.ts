@@ -30,6 +30,12 @@ export interface UseSliderThumbOptions {
   name?: MaybeRefOrGetter<string | undefined>;
   /** `id` of the form to submit with, for a slider rendered outside it. */
   form?: MaybeRefOrGetter<string | undefined>;
+  /**
+   * The reading direction, usually the locale's. A horizontal slider runs from the right in
+   * `rtl`, which turns its position, its drag and its left and right arrows around.
+   * @default "ltr"
+   */
+  direction?: MaybeRefOrGetter<"ltr" | "rtl" | undefined>;
 }
 
 export interface SliderThumbInputAttrs {
@@ -95,6 +101,8 @@ export const useSliderThumb = (options: UseSliderThumbOptions): UseSliderThumbRe
   const index = computed(() => toValue(options.index) ?? 0);
   const isDisabled = computed(() => Boolean(toValue(options.isDisabled)) || state.isDisabled.value);
   const isVertical = computed(() => state.orientation.value === "vertical");
+  /** A horizontal slider in a right-to-left layout has its minimum on the right. */
+  const isReversed = computed(() => !isVertical.value && toValue(options.direction) === "rtl");
   const isFocused = computed(() => state.focusedThumb.value === index.value);
   const isDragging = computed(() => state.isThumbDragging(index.value));
 
@@ -137,15 +145,19 @@ export const useSliderThumb = (options: UseSliderThumbOptions): UseSliderThumbRe
         // from the keyboard.
         const stepSize = shiftKey ? state.pageSize.value : state.step.value;
 
-        // Down and left lower the value; up and right raise it.
-        if (deltaX < 0 || deltaY > 0) state.decrementThumb(index.value, stepSize);
+        // Down and the arrow pointing at the minimum lower the value — left, or right in a
+        // reversed slider — and the other two raise it.
+        const lowers = deltaY > 0 || (isReversed.value ? deltaX > 0 : deltaX < 0);
+
+        if (lowers) state.decrementThumb(index.value, stepSize);
         else state.incrementThumb(index.value, stepSize);
 
         return;
       }
 
-      // A vertical slider grows upwards, which is the opposite of how the y axis runs.
-      currentPosition += isVertical.value ? -deltaY : deltaX;
+      // A vertical slider grows upwards, which is the opposite of how the y axis runs, and a
+      // reversed one grows leftwards.
+      currentPosition += isVertical.value ? -deltaY : isReversed.value ? -deltaX : deltaX;
       state.setThumbPercent(index.value, clamp(currentPosition / size, 0, 1));
     },
     onMoveEnd: () => state.setThumbDragging(index.value, false),
@@ -284,8 +296,9 @@ export const useSliderThumb = (options: UseSliderThumbOptions): UseSliderThumbRe
     thumbHandlers: { onKeydown, onPointerdown },
     thumbStyle: computed(() => {
       const percent = state.getThumbPercent(index.value);
-      // A vertical track is measured from the top, so the value has to be turned around.
-      const offset = `${(isVertical.value ? 1 - percent : percent) * 100}%`;
+      // A vertical track is measured from the top and a reversed one from the left, so in both
+      // the value has to be turned around.
+      const offset = `${(isVertical.value || isReversed.value ? 1 - percent : percent) * 100}%`;
 
       return {
         position: "absolute" as const,

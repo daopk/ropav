@@ -1,13 +1,22 @@
 import type { StoryMeta } from "../../utils/story-meta";
 import type { StoryObj } from "@storybook/vue3-vite";
 
+import { I18nProvider } from "../i18n-provider";
 import { Label } from "../label";
 
 import { Slider, SliderFill, SliderOutput, SliderThumb, SliderTrack } from "./index";
 
 // Registered part by part: a story template is compiled at runtime, with no binding metadata
 // to resolve `SliderTrack` through, so dot notation cannot be used here.
-const components = { Label, Slider, SliderFill, SliderOutput, SliderThumb, SliderTrack };
+const components = {
+  I18nProvider,
+  Label,
+  Slider,
+  SliderFill,
+  SliderOutput,
+  SliderThumb,
+  SliderTrack,
+};
 
 const meta: StoryMeta = {
   argTypes: {
@@ -107,6 +116,29 @@ export const Range: Story = {
           <SliderThumb v-for="(_, index) in values" :key="index" :index="index" />
         </SliderTrack>
       </Slider>
+    `,
+  }),
+};
+
+/**
+ * Under a right-to-left locale a horizontal slider runs from the right: the minimum is at the
+ * right end, the fill grows leftwards, and the left arrow raises the value.
+ */
+export const RightToLeft: Story = {
+  render: (args) => ({
+    components,
+    setup: () => ({ args }),
+    template: `
+      <I18nProvider locale="ar-EG">
+        <Slider :default-value="[20, 60]" :is-disabled="args.isDisabled">
+          <Label>نطاق السعر</Label>
+          <SliderOutput />
+          <SliderTrack v-slot="{values}">
+            <SliderFill />
+            <SliderThumb v-for="(_, index) in values" :key="index" :index="index" />
+          </SliderTrack>
+        </Slider>
+      </I18nProvider>
     `,
   }),
 };

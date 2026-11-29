@@ -15,6 +15,11 @@ export interface UseSliderOptions {
    * travel.
    */
   trackEl: Ref<HTMLElement | null>;
+  /**
+   * The reading direction, usually the locale's. A horizontal slider runs from the right in
+   * `rtl`. @default "ltr"
+   */
+  direction?: MaybeRefOrGetter<"ltr" | "rtl" | undefined>;
   /** The group's own id, and the stem every thumb id grows from. */
   id: MaybeRefOrGetter<string>;
   /** Id of the visible label, when one is rendered. */
@@ -57,6 +62,11 @@ export interface UseSliderReturn {
   hoverValue: ComputedRef<number | null>;
   /** Where `hoverValue` sits along the thumb's travel, from 0 to 1. */
   hoverPercent: ComputedRef<number | null>;
+  /**
+   * The reading direction the slider lays itself out in. A horizontal slider runs from the right
+   * in `rtl`, so anything placed along it by value has to start from that edge too.
+   */
+  direction: ComputedRef<"ltr" | "rtl">;
   /** Inline styles the track needs whatever the stylesheet says. */
   trackStyle: CSSProperties;
   outputProps: ComputedRef<SliderOutputAttrs>;
@@ -113,6 +123,11 @@ export const useSlider = (options: UseSliderOptions): UseSliderReturn => {
 
   const isVertical = computed(() => state.orientation.value === "vertical");
 
+  const direction = computed(() => toValue(options.direction) ?? "ltr");
+
+  /** A horizontal slider in a right-to-left layout has its minimum on the right. */
+  const isReversed = computed(() => !isVertical.value && direction.value === "rtl");
+
   const getThumbId = (index: number) => `${toValue(options.id)}-${index}`;
 
   /**
@@ -157,8 +172,9 @@ export const useSlider = (options: UseSliderOptions): UseSliderReturn => {
     if (!travel || travel.size <= 0) return 0;
 
     const offset = isVertical.value ? travel.start - clientY : clientX - travel.start;
+    const percent = clamp(offset / travel.size, 0, 1);
 
-    return clamp(offset / travel.size, 0, 1);
+    return isReversed.value ? 1 - percent : percent;
   };
 
   const { handlers: moveHandlers } = useMove({
@@ -171,8 +187,9 @@ export const useSlider = (options: UseSliderOptions): UseSliderReturn => {
       // rather than jumping.
       if (currentPosition === null) currentPosition = state.getThumbPercent(draggingIndex) * size;
 
-      // A vertical slider grows upwards, which is the opposite of how the y axis runs.
-      const delta = isVertical.value ? -deltaY : deltaX;
+      // A vertical slider grows upwards, which is the opposite of how the y axis runs, and a
+      // reversed one grows leftwards.
+      const delta = isVertical.value ? -deltaY : isReversed.value ? -deltaX : deltaX;
 
       currentPosition += delta;
       state.setThumbPercent(draggingIndex, clamp(currentPosition / size, 0, 1));
@@ -267,6 +284,7 @@ export const useSlider = (options: UseSliderOptions): UseSliderReturn => {
 
   return {
     describedBy,
+    direction,
     focusFirstThumb: () => {
       document.getElementById(getThumbId(0))?.focus();
       // Clicking the label is a pointer interaction, but the focus it hands over should be

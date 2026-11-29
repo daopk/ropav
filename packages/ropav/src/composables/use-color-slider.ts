@@ -113,6 +113,7 @@ export const useColorSlider = (options: UseColorSliderOptions): UseColorSliderRe
     ariaDescribedby: () => toValue(options.ariaDescribedby),
     ariaLabel,
     ariaLabelledby: () => toValue(options.ariaLabelledby),
+    direction: () => locale.value.direction,
     id: options.id,
     labelId: options.labelId,
     state,
@@ -121,6 +122,7 @@ export const useColorSlider = (options: UseColorSliderOptions): UseColorSliderRe
 
   const thumb = useSliderThumb({
     describedBy: slider.describedBy,
+    direction: () => locale.value.direction,
     form: () => toValue(options.form),
     id: () => slider.getThumbId(0),
     index: 0,

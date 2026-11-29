@@ -21,6 +21,7 @@ const setup = (
     labelId?: string;
     orientation?: "horizontal" | "vertical";
     step?: number;
+    direction?: "ltr" | "rtl";
   } = {},
 ) => {
   const track = document.createElement("div");
@@ -52,6 +53,7 @@ const setup = (
 
     return useSlider({
       ariaLabel: "Volume",
+      direction: options.direction,
       id: "slider",
       labelId: options.labelId,
       state,
@@ -172,6 +174,18 @@ describe("useSlider", () => {
       pressTrack(track, TRACK.left, TRACK.top + 5);
 
       expect(state.values.value).toEqual([80]);
+
+      dispose();
+    });
+
+    it("counts a right-to-left track from the right", () => {
+      const { dispose, slider, state, track } = setup({ direction: "rtl", step: 10 });
+
+      // A quarter of the way along a 200px track, from the left, is three quarters of the value.
+      pressTrack(track, TRACK.left + 50, TRACK.top + 10);
+
+      expect(state.values.value).toEqual([80]);
+      expect(slider.direction.value).toBe("rtl");
 
       dispose();
     });

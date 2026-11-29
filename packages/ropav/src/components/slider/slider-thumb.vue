@@ -25,6 +25,7 @@ const setInputEl = (element: unknown) => {
 
 const thumb = useSliderThumb({
   describedBy: slider.describedBy,
+  direction: slider.direction,
   form: () => props.form,
   id: () => slider.getThumbId(props.index ?? 0),
   index: () => props.index,

@@ -6,6 +6,7 @@ import { computed, shallowRef } from "vue";
 
 import { provideFieldIdsContext, useFieldIds } from "../../composables/use-field-ids";
 import { useId } from "../../composables/use-id";
+import { useLocale } from "../../composables/use-locale";
 import { useNumberFormatter } from "../../composables/use-number-formatter";
 import { useSlider } from "../../composables/use-slider";
 import { useSliderState } from "../../composables/use-slider-state";
@@ -73,10 +74,14 @@ const { context: fieldIds, labelId } = useFieldIds({ slots: ["label"] });
 
 provideFieldIdsContext(fieldIds);
 
+// The locale decides which end a horizontal slider starts from, as it decides the formatting.
+const locale = useLocale();
+
 const slider = useSlider({
   ariaDescribedby: () => props.ariaDescribedby,
   ariaLabel: () => props.ariaLabel,
   ariaLabelledby: () => props.ariaLabelledby,
+  direction: () => locale.value.direction,
   id: sliderId,
   labelId,
   state,
@@ -107,6 +112,7 @@ const onClick = (event: MouseEvent) => {
     :data-disabled="dataAttr(state.isDisabled.value)"
     :data-orientation="state.orientation.value"
     data-slot="slider"
+    :dir="slider.direction.value"
     @click="onClick"
   >
     <slot

@@ -7,6 +7,7 @@ import { nextTick } from "vue";
 import { settled } from "../../harness/settle";
 
 import SliderFixture from "./fixtures.vue";
+import RtlSliderFixture from "./rtl-fixtures.vue";
 
 const renderSlider = (props: Record<string, unknown> = {}) => renderVapor(SliderFixture, { props });
 
@@ -578,6 +579,103 @@ describe("Slider (browser)", () => {
 
       expect(Math.abs(Number(container.querySelector("input")!.value) - 75)).toBeLessThanOrEqual(1);
       expect(thumb.hasAttribute("data-dragging")).toBe(false);
+
+      unmount();
+    });
+  });
+
+  /**
+   * Under a right-to-left locale a horizontal slider runs from the right: the minimum is at the
+   * right end, the fill grows leftwards from it, and the arrow pointing at the minimum lowers the
+   * value — as React Aria has it. The root carries the direction, so the stylesheet's logical
+   * spacers agree with where the script puts the thumb.
+   */
+  describe("right to left", () => {
+    const renderRtl = (props: Record<string, unknown> = {}) =>
+      renderVapor(RtlSliderFixture, { props });
+
+    const travel = (track: HTMLElement) => {
+      const box = track.getBoundingClientRect();
+
+      return { right: box.right - track.clientLeft, width: track.clientWidth };
+    };
+
+    it("lays the slider out from the right", async () => {
+      const { container, unmount } = renderRtl({ defaultValue: 25, step: 1 });
+
+      await nextTick();
+
+      const root = slot(container, "slider");
+      const track = slot(container, "slider-track");
+      const thumb = slot(container, "slider-thumb").getBoundingClientRect();
+      const fill = slot(container, "slider-fill").getBoundingClientRect();
+      const { right, width } = travel(track);
+
+      expect(root.getAttribute("dir")).toBe("rtl");
+      expect(thumb.left + thumb.width / 2).toBeCloseTo(right - width / 4, 0);
+      expect(fill.right).toBeCloseTo(right, 0);
+      expect(fill.width).toBeCloseTo(width / 4, 0);
+
+      unmount();
+    });
+
+    it("lands the thumb under a press, counted from the right", async () => {
+      const { container, unmount } = renderRtl({ defaultValue: 0, step: 1 });
+
+      await nextTick();
+
+      const track = slot(container, "slider-track");
+      const box = track.getBoundingClientRect();
+      const { right, width } = travel(track);
+      const x = right - width / 4;
+
+      track.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: box.top + box.height / 2,
+          pointerId: 1,
+          pointerType: "mouse",
+        }),
+      );
+      await nextTick();
+      window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1 }));
+      await nextTick();
+
+      expect(container.querySelector("input")!.value).toBe("25");
+
+      unmount();
+    });
+
+    it("raises the value as the thumb is dragged leftwards", async () => {
+      const { container, unmount } = renderRtl({ defaultValue: 0, step: 1 });
+
+      await nextTick();
+
+      const track = slot(container, "slider-track");
+
+      await drag(slot(container, "slider-thumb"), -track.clientWidth / 2);
+
+      expect(container.querySelector("input")!.value).toBe("50");
+
+      unmount();
+    });
+
+    it("lowers the value on the right arrow and raises it on the left", async () => {
+      const { container, unmount } = renderRtl({ defaultValue: 50, step: 10 });
+
+      await nextTick();
+      await userEvent.keyboard("{Tab}");
+      await userEvent.keyboard("{ArrowRight}");
+      await nextTick();
+
+      expect(container.querySelector("input")!.value).toBe("40");
+
+      await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+      await nextTick();
+
+      expect(container.querySelector("input")!.value).toBe("60");
 
       unmount();
     });

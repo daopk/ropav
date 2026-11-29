@@ -9,6 +9,7 @@ import { useColorSlider } from "../../composables/use-color-slider";
 import { useColorSliderState } from "../../composables/use-color-slider-state";
 import { provideFieldIdsContext, useFieldIds } from "../../composables/use-field-ids";
 import { useId } from "../../composables/use-id";
+import { useLocale } from "../../composables/use-locale";
 import { dataAttr } from "../../utils/assertion";
 import { useColorValueContext } from "../color-picker/color-picker.context";
 
@@ -25,6 +26,10 @@ const CHANNEL_TO_REQUIRED_COLOR_SPACE: Partial<Record<string, ColorSpace>> = {
 
 /** Channels that exist in `hsl` and `hsb` but not in `rgb`. */
 const HSL_HSB_ONLY_CHANNELS = new Set(["hue", "saturation"]);
+
+// The thumb and the gradient follow the locale's direction, and the track's end caps are logical,
+// so the root carries that direction for the stylesheet to agree with them.
+const locale = useLocale();
 
 /**
  * Reconcile a channel with the colour space it was asked to work in.
@@ -153,6 +158,7 @@ const onClick = (event: MouseEvent) => {
     :data-disabled="dataAttr(state.isDisabled.value)"
     :data-orientation="state.orientation.value"
     data-slot="color-slider"
+    :dir="locale.direction"
     @click="onClick"
   >
     <slot

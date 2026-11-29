@@ -7,6 +7,7 @@ import { nextTick } from "vue";
 import { settled } from "../../harness/settle";
 
 import Fixture from "./fixtures.vue";
+import RtlFixture from "./rtl-fixtures.vue";
 
 const renderSlider = (props: Record<string, unknown> = {}) =>
   renderVapor(Fixture, {
@@ -303,6 +304,29 @@ describe("ColorSlider (browser)", () => {
 
     await nextTick();
     await expectNoA11yViolations(container);
+
+    unmount();
+  });
+
+  /**
+   * The gradient has always run in the reading direction; the thumb now does too, so under a
+   * right-to-left locale the minimum hue sits at the right end, where the gradient starts.
+   */
+  it("starts the thumb where the gradient starts in a right-to-left layout", async () => {
+    const { container, unmount } = renderVapor(RtlFixture, {
+      props: { channel: "lightness", defaultValue: "hsl(0, 100%, 0%)" },
+    });
+
+    await nextTick();
+
+    const track = slot(container, "color-slider-track").getBoundingClientRect();
+    const thumb = slot(container, "color-slider-thumb").getBoundingClientRect();
+
+    expect(slot(container, "color-slider").getAttribute("dir")).toBe("rtl");
+    expect(getComputedStyle(slot(container, "color-slider-track")).backgroundImage).toContain(
+      "to left",
+    );
+    expect(thumb.left + thumb.width / 2).toBeGreaterThan(track.left + track.width * 0.9);
 
     unmount();
   });

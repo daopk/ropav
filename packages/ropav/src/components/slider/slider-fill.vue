@@ -10,7 +10,7 @@ import { useSliderContext } from "./slider.context";
 
 const props = defineProps<SliderFillProps>();
 
-const { slots, state } = useSliderContext();
+const { slider, slots, state } = useSliderContext();
 
 /**
  * A single thumb fills from the start of the track; a range fills between its two thumbs.
@@ -26,9 +26,11 @@ const style = computed(() => {
   const offset = `${(start ?? 0) * 100}%`;
   const length = `${((end ?? 0) - (start ?? 0)) * 100}%`;
 
-  // A vertical slider fills upwards from the bottom.
-  return state.orientation.value === "vertical"
-    ? { bottom: offset, height: length }
+  // A vertical slider fills upwards from the bottom, and a right-to-left one from the right.
+  if (state.orientation.value === "vertical") return { bottom: offset, height: length };
+
+  return slider.direction.value === "rtl"
+    ? { right: offset, width: length }
     : { left: offset, width: length };
 });
 </script>
