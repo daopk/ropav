@@ -1,6 +1,6 @@
 import { expectNoA11yViolations } from "@ropav/testing/helpers/a11y";
 import { renderVapor } from "@ropav/testing/helpers/vue";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { nextTick } from "vue";
 
@@ -27,6 +27,12 @@ const render = async (props: Record<string, unknown> = {}) => {
  * the indicator, the focus ring the CSS paints with a shadow rather than an outline, and the
  * spacing the listbox gets from adjacent-sibling margins instead of a flex gap.
  */
+const hosts: HTMLElement[] = [];
+
+afterEach(() => {
+  for (const host of hosts.splice(0)) host.remove();
+});
+
 describe("ListBox (browser)", () => {
   it("makes room for the indicator only while it is drawing a checkmark", async () => {
     const withIndicator = await render({
@@ -147,5 +153,57 @@ describe("ListBox (browser)", () => {
     await expectNoA11yViolations(container);
 
     unmount();
+  });
+
+  /*
+   * An unbroken word wider than the item - a URL, a file name - in each layout the item has: the
+   * one-line row with an icon beside the label, the two-line grid a direct description switches
+   * it to, and a caller's own box holding the label over a description.
+   */
+  describe("a label longer than the item", () => {
+    const WORD = "https://example.com/an/address/with/nowhere/to/break/it";
+
+    const item = (inner: string) => {
+      const host = document.createElement("div");
+
+      host.style.width = "240px";
+      host.innerHTML = `<div class="rp-list-box-item">${inner}</div>`;
+      document.body.appendChild(host);
+      hosts.push(host);
+
+      const root = host.firstElementChild as HTMLElement;
+      const label = root.querySelector<HTMLElement>('[data-slot="label"]')!;
+      const contentRight =
+        root.getBoundingClientRect().right - parseFloat(getComputedStyle(root).paddingRight);
+
+      return { contentRight, label, root };
+    };
+
+    it("wraps beside an icon, which keeps its size", () => {
+      const { contentRight, label, root } = item(
+        `<svg width="16" height="16"></svg><span data-slot="label">${WORD}</span>`,
+      );
+
+      expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(contentRight + 0.5);
+      // More than one line tall, so the word broke rather than being clipped.
+      expect(label.offsetHeight).toBeGreaterThan(24);
+      expect(root.querySelector("svg")!.getBoundingClientRect().width).toBe(16);
+    });
+
+    it("wraps in the two-line layout", () => {
+      const { contentRight, label } = item(
+        `<span data-slot="label">${WORD}</span><span data-slot="description">Details</span>`,
+      );
+
+      expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(contentRight + 0.5);
+    });
+
+    it("wraps inside a box of the caller's", () => {
+      const { contentRight, label } = item(
+        `<svg width="16" height="16"></svg><div style="display: flex; flex-direction: column"><span data-slot="label">${WORD}</span><span data-slot="description">Details</span></div>`,
+      );
+
+      expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(contentRight + 0.5);
+    });
   });
 });

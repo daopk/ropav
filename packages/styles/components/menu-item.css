@@ -25,11 +25,29 @@
   /* Cursor */
   cursor: var(--rp-cursor-interactive);
 
+  /* `fit-content` is as wide as the longest word, so an unbroken one - a URL, a file name - would
+   * run out past the item. Capped at the room there is, and allowed to break inside a word once
+   * it has nowhere else to break. */
   [data-slot="label"] {
     pointer-events: none;
     width: fit-content;
+    max-width: 100%;
+    min-width: 0px;
+    overflow-wrap: break-word;
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  /* An icon straight in the item keeps its size while the label beside it wraps, rather than being
+   * the thing the row shrinks first. */
+  > svg {
+    flex-shrink: 0;
+  }
+
+  /* A box of the caller's holding the label - a label over a description, say - may shrink too, or
+   * the label inside it has no narrower width to wrap to. */
+  > :has([data-slot="label"]) {
+    min-width: 0px;
   }
 
   [data-slot="description"] {
