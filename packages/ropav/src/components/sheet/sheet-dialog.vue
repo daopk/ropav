@@ -1,18 +1,21 @@
 <script setup lang="ts" vapor>
 import type { SheetDialogProps } from "./sheet.types";
+import type { CSSProperties } from "vue";
 
 import { computed, shallowRef, watch } from "vue";
 
 import { provideFieldIdsContext, useFieldIds } from "../../composables/use-field-ids";
 import { provideSurfaceContext } from "../surface";
 
-import { useSheetContext } from "./sheet.context";
+import { timelineName } from "./sheet-stage";
+import { useSheetContext, useSheetOverlayContext } from "./sheet.context";
 
 const props = withDefaults(defineProps<SheetDialogProps>(), { role: "dialog" });
 
 defineSlots<{ default?: (props: { close: () => void }) => unknown }>();
 
 const { dialogId, labelledBy, placement, slots, state } = useSheetContext();
+const overlay = useSheetOverlayContext();
 
 const element = shallowRef<HTMLElement | null>(null);
 
@@ -38,13 +41,32 @@ const setElement = (next: unknown) => {
 };
 
 /**
- * Focus the dialog once it appears, unless something inside already has focus. Without this a
- * keyboard user is left on the trigger with the sheet open in front of them.
+ * The dialog is the subject of the view timeline every sheet animation runs on — the backdrop's
+ * fade, and a sheet below stepping back. Not the panel, whose overscroll padding means it is never
+ * entirely in view. The inset crops the two-viewport scroller down to the viewport that shows.
+ */
+const style = computed<CSSProperties>(() => {
+  if (!overlay) return {};
+
+  const { after, axis, before } = overlay.swipe.value;
+  const length = axis === "y" ? "100dvh" : "100dvw";
+
+  return {
+    viewTimelineAxis: axis,
+    viewTimelineInset: before && !after ? `${length} 0` : `0 ${length}`,
+    viewTimelineName: timelineName(overlay.stackIndex.value),
+  } as CSSProperties;
+});
+
+/**
+ * Focus the dialog once the sheet has scrolled in, unless something inside already has focus.
+ * Not before: on iOS, moving the VoiceOver cursor into the sheet scrolls, which would cut the
+ * scroll in short. Without this a keyboard user is left on the trigger with the sheet open.
  */
 watch(
-  element,
-  (dialog) => {
-    if (!dialog) return;
+  [element, () => overlay?.isEntering.value ?? false],
+  ([dialog, isEntering]) => {
+    if (!dialog || isEntering) return;
     if (dialog.contains(document.activeElement)) return;
 
     dialog.focus({ preventScroll: true });
@@ -59,9 +81,11 @@ watch(
     :ref="setElement"
     :aria-labelledby="labelledByResolved"
     :class="styles"
+    data-sheet-content
     :data-placement="placement"
     data-slot="sheet-dialog"
     :role="props.role"
+    :style="style"
     tabindex="-1"
   >
     <slot :close="state.close" />

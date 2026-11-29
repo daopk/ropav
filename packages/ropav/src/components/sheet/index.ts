@@ -53,6 +53,8 @@ export { useSheetContext, useSheetOverlayContext } from "./sheet.context";
 
 export type { SheetContext, SheetOverlayContext } from "./sheet.context";
 
+export type { SheetSwipeConfig } from "./sheet-stage";
+
 /* -------------------------------------------------------------------------------------------------
  * Variants
  * -----------------------------------------------------------------------------------------------*/

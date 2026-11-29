@@ -45,6 +45,7 @@ export const STATE_ATTRIBUTES = [
   "focus-visible",
   "focus-within",
   "focused",
+  "handle-dragging",
   "frontmost",
   "hidden",
   "hovered",

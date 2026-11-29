@@ -75,8 +75,8 @@ const body = `
         </SheetHeader>
         <SheetBody>
           <p class="text-sm text-[var(--rp-muted)]">
-            A panel from the edge of the screen. Close it with the button, by pressing beside it, or
-            with Escape.
+            A panel from the edge of the screen. Swipe it back the way it came, drag the handle,
+            press beside it, or press Escape.
           </p>
         </SheetBody>
         <SheetFooter>
@@ -100,7 +100,7 @@ export const Default: Story = {
   }),
 };
 
-/** `placement` on the root picks the physical edge the sheet comes from. */
+/** `placement` on the root picks the physical edge the sheet comes from, and is swiped back to. */
 export const Placements: Story = {
   render: () => ({
     components,
@@ -112,6 +112,7 @@ export const Placements: Story = {
           <SheetBackdrop>
             <SheetContent>
               <SheetDialog>
+                <SheetHandle v-if="placement === 'bottom'" />
                 <SheetCloseTrigger />
                 <SheetHeader>
                   <SheetHeading>From the {{ placement }}</SheetHeading>
@@ -169,7 +170,10 @@ export const BackdropVariants: Story = {
   }),
 };
 
-/** `:is-dismissable="false"`: no press outside and no Escape — only the controls inside close it. */
+/**
+ * `:is-dismissable="false"`: no press outside, no Escape, and no swiping it away — only the controls
+ * inside close it. It still gives a little under a swipe, and springs back.
+ */
 export const NonDismissable: Story = {
   render: () => ({
     components,

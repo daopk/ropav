@@ -19,6 +19,7 @@ export const sheetVariants = tv({
     header: "rp-sheet__header",
     heading: "rp-sheet__heading",
     overlay: "rp-sheet__overlay",
+    scroller: "rp-sheet__scroller",
     stage: "rp-sheet__stage",
     trigger: "rp-sheet__trigger",
   },
@@ -27,22 +28,18 @@ export const sheetVariants = tv({
       bottom: {
         content: "rp-sheet__content--bottom",
         dialog: "rp-sheet__dialog--bottom",
-        stage: "rp-sheet__stage--bottom",
       },
       left: {
         content: "rp-sheet__content--left",
         dialog: "rp-sheet__dialog--left",
-        stage: "rp-sheet__stage--left",
       },
       right: {
         content: "rp-sheet__content--right",
         dialog: "rp-sheet__dialog--right",
-        stage: "rp-sheet__stage--right",
       },
       top: {
         content: "rp-sheet__content--top",
         dialog: "rp-sheet__dialog--top",
-        stage: "rp-sheet__stage--top",
       },
     },
     variant: {

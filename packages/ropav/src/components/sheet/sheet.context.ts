@@ -1,4 +1,5 @@
 import type { OverlayTriggerState } from "../../composables/use-overlay-trigger-state";
+import type { SheetSwipeConfig } from "./sheet-stage";
 import type { SheetPlacement } from "./sheet.types";
 import type { sheetVariants } from "@ropav/styles";
 import type { ComputedRef } from "vue";
@@ -27,16 +28,23 @@ export const [useSheetContext, provideSheetContext] = createContext<SheetContext
 });
 
 /**
- * What the backdrop offers the panel inside it.
+ * What the overlay offers the stage, the panel and the dialog inside it.
  *
- * The backdrop owns the machinery, but the panel is the element it acts on — the dismiss
- * boundary, the subtree left visible to assistive technology, the focus scope — so the panel
- * reports itself up through here.
+ * The overlay owns the machinery — the open and close scrolls, the observer that notices the sheet
+ * has been swiped away, the place in the stack — while the panel is the element the modal behaviour
+ * acts on, so it reports itself up through here.
  */
 export interface SheetOverlayContext {
   registerContentElement: (element: HTMLElement | null) => void;
-  isContentEntering: ComputedRef<boolean>;
+  /** Scrolling in. The dialog waits for it to finish before taking focus. */
+  isEntering: ComputedRef<boolean>;
+  /** Scrolling out, or held in the document by a caller. */
   isExiting: ComputedRef<boolean>;
+  /** Resting fully revealed, which is when the body may scroll its own content. */
+  isExpanded: ComputedRef<boolean>;
+  swipe: ComputedRef<SheetSwipeConfig>;
+  /** This sheet's place in the stack of open sheets, which names its view timeline. */
+  stackIndex: ComputedRef<number>;
   /** Escape, bound on the panel so a key pressed inside the dialog reaches it. */
   onKeydown: (event: KeyboardEvent) => void;
   close: () => void;

@@ -31,13 +31,17 @@ const finished = async (element: Element | null) => {
 const triggerOf = () =>
   [...document.body.querySelectorAll<HTMLElement>('[data-slot="sheet-trigger"]')].at(-1)!;
 
+/** Opened, and scrolled all the way in: the overlay drops `data-entering` once the scroll ends. */
 const open = async (_result?: RenderResult) => {
   await userEvent.click(triggerOf());
-  await nextTick();
-  await nextTick();
-  await finished(slot("sheet-backdrop"));
-  await finished(slot("sheet-content"));
+  await expect
+    .poll(() => slot("sheet-overlay")?.dataset["entering"], { timeout: 3000 })
+    .toBe(undefined);
+  await expect.poll(() => slot("sheet-overlay")).not.toBeNull();
 };
+
+/** Closed, and scrolled all the way out: the overlay leaves the document once the scroll ends. */
+const gone = () => expect.poll(() => slot("sheet-overlay"), { timeout: 3000 }).toBeNull();
 
 const rect = (name: string) => slot(name)!.getBoundingClientRect();
 
@@ -83,7 +87,8 @@ describe("Sheet (browser)", () => {
 
       await open(result);
 
-      const panel = rect("sheet-content");
+      // The dialog rather than the panel, whose box carries the overscroll room past its edge.
+      const panel = rect("sheet-dialog");
       const edges: Record<string, number> = {
         bottom: innerHeight - panel.bottom,
         left: panel.left,
@@ -110,16 +115,14 @@ describe("Sheet (browser)", () => {
       await nextTick();
       await nextTick();
 
-      const content = slot("sheet-content")!;
+      // On its way in it is still out past the right edge it comes from.
+      expect(rect("sheet-dialog").left).toBeGreaterThan(innerWidth - rect("sheet-dialog").width);
 
-      // On its way in it is still pushed out past the right edge it comes from.
-      expect(content.getBoundingClientRect().right).toBeGreaterThan(innerWidth + 1);
+      await expect
+        .poll(() => slot("sheet-overlay")?.dataset["entering"], { timeout: 3000 })
+        .toBe(undefined);
 
-      await finished(slot("sheet-backdrop"));
-      await finished(content);
-
-      expect(content.dataset["entering"]).toBeUndefined();
-      expect(rect("sheet-content").right).toBeCloseTo(innerWidth, 0);
+      expect(rect("sheet-dialog").right).toBeCloseTo(innerWidth, 0);
     });
 
     it("holds a detached sheet off every edge, rounded all round", async () => {
@@ -127,7 +130,7 @@ describe("Sheet (browser)", () => {
 
       await open(result);
 
-      const panel = rect("sheet-content");
+      const panel = rect("sheet-dialog");
       const style = getComputedStyle(slot("sheet-content")!);
 
       expect(innerHeight - panel.bottom).toBeCloseTo(8, 0);
@@ -146,14 +149,12 @@ describe("Sheet (browser)", () => {
 
       expect(document.activeElement).toBe(slot("sheet-dialog"));
 
-      // The top-left corner of the stage, nowhere near a bottom sheet. The dimming layer under it is
-      // inert, as the rest of the page is.
+      // The top-left corner of the scroller, nowhere near a bottom sheet. The dimming layer under it
+      // is inert, as the rest of the page is.
       expect(slot("sheet-backdrop")!.inert).toBe(true);
-      await userEvent.click(slot("sheet-stage")!, { position: { x: 4, y: 4 } });
-      await finished(slot("sheet-backdrop"));
-      await nextTick();
+      await userEvent.click(slot("sheet-scroller")!, { position: { x: 4, y: 4 } });
+      await gone();
 
-      expect(slot("sheet-overlay")).toBeNull();
       expect(document.activeElement).toBe(triggerOf());
     });
 
@@ -162,27 +163,21 @@ describe("Sheet (browser)", () => {
 
       await open(result);
       await userEvent.keyboard("{Escape}");
-      await finished(slot("sheet-backdrop"));
-      await nextTick();
-
-      expect(slot("sheet-overlay")).toBeNull();
+      await gone();
     });
 
     it("stays open for a press outside or Escape when it cannot be dismissed, but closes from inside", async () => {
       const result = render({ isDismissable: false });
 
       await open(result);
-      await userEvent.click(slot("sheet-stage")!, { position: { x: 4, y: 4 } });
+      await userEvent.click(slot("sheet-scroller")!, { position: { x: 4, y: 4 } });
       await userEvent.keyboard("{Escape}");
       await nextTick();
 
       expect(slot("sheet-overlay")).not.toBeNull();
 
       await userEvent.click(dialogButton("Done"));
-      await finished(slot("sheet-backdrop"));
-      await nextTick();
-
-      expect(slot("sheet-overlay")).toBeNull();
+      await gone();
     });
 
     it("leaves a button inside the panel as an ordinary button", async () => {
@@ -206,7 +201,7 @@ describe("Sheet (browser)", () => {
       await finished(document.body.querySelector('[data-slot="modal-backdrop"]'));
       await open(result);
 
-      const panel = rect("sheet-content");
+      const panel = rect("sheet-dialog");
       const hit = document.elementFromPoint(
         panel.left + panel.width / 2,
         panel.top + panel.height / 2,

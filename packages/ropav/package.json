@@ -53,6 +53,7 @@
     "build:fast": "node scripts/build.mjs",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
+    "test:webkit": "vitest run -c vitest.webkit.config.ts",
     "test:watch": "vitest",
     "test:jsdom": "vitest run --project vue-jsdom",
     "test:browser": "vitest run --project vue-browser",

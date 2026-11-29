@@ -53,16 +53,20 @@
 }
 
 /**
- * Element: overlay - the layer over the page that holds the dimming layer and the stage
+ * Element: overlay - the layer over the page that holds the dimming layer and the scroller
  *
- * The same layer a modal sits on, so a sheet opened from one lands above it by coming later.
+ * Anchored to the document rather than fixed, so iOS Safari does not clip it, and as large as the
+ * page; the script places the scroller inside it where the page is scrolled to. The same layer a
+ * modal sits on, so a sheet opened from one lands above it by coming later.
  */
 .rp-sheet__overlay {
-  position: fixed;
-  inset: 0px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
   z-index: var(--rp-z-index-overlay);
-  height: var(--visual-viewport-height, 100%);
-  width: 100%;
+  width: max(var(--page-width, 0px), 100vw);
+  height: max(var(--page-height, 0px), 100dvh);
+  overflow: clip;
 
   /* Handed back while it closes, even if the exit is cut short. */
   &[data-exiting="true"] {
@@ -72,30 +76,19 @@
 
 /**
  * Element: backdrop - the layer that dims the page behind the sheet
+ *
+ * Its opacity runs on the dialog's view timeline, set inline: the further the sheet is swiped out,
+ * the lighter the page. It is a sibling of the panel's ancestors, so the modal machinery makes it
+ * inert with the page; a press beside the panel lands on the scroller instead.
  */
 .rp-sheet__backdrop {
   position: absolute;
   inset: 0px;
-  opacity: 1;
-  transition: var(--rp-motion) opacity 250ms cubic-bezier(0.32, 0.72, 0, 1);
-
-  &[data-entering="true"],
-  &[data-exiting="true"] {
-    opacity: 0;
-    will-change: opacity;
-  }
-
-  &[data-exiting="true"] {
-    transition-duration: var(--rp-motion) 200ms;
-  }
 
   /* As on a drawer: a viewport-wide `backdrop-filter` costs a mid-range phone's GPU enough to drop
-   * the fade's frames, so on a touch screen the blur waits until the fade has finished. */
+   * frames, so on a touch screen the blur waits until the sheet has finished opening, and goes as
+   * soon as it starts closing. */
   @media (hover: none) and (pointer: coarse) {
-    &:not([data-entering="true"], [data-exiting="true"]) {
-      animation: var(--rp-motion) rp-sheet-backdrop-hold-blur 250ms;
-    }
-
     &[data-entering="true"],
     &[data-exiting="true"] {
       -webkit-backdrop-filter: none;
@@ -104,11 +97,13 @@
   }
 }
 
-@keyframes rp-sheet-backdrop-hold-blur {
-  from,
+@keyframes rp-sheet-backdrop {
+  from {
+    opacity: 0;
+  }
+
   to {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    opacity: 1;
   }
 }
 
@@ -134,34 +129,29 @@
 }
 
 /**
- * Element: stage - a viewport-sized box that places the panel against its edge
+ * Element: scroller - the oversized scroll container the sheet is swiped by
  *
- * A press beside the panel lands here, which is outside the panel and so dismisses the sheet. Not
- * on the dimming layer: that is a sibling of the panel's ancestors, so the modal machinery makes it
- * inert along with the rest of the page, and it only paints.
+ * Its geometry is the script's, set inline: two viewports along the swipe axis, snap markers at
+ * either end, and the stage a viewport in. A press on it beside the panel is outside the sheet.
+ */
+.rp-sheet__scroller {
+  -webkit-tap-highlight-color: transparent;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* A mouse dragging the handle moves the sheet itself, which snapping would pull back each frame. */
+  &[data-handle-dragging] {
+    scroll-snap-type: none !important;
+  }
+}
+
+/**
+ * Element: stage - a viewport-sized box that places the panel against its edge
  */
 .rp-sheet__stage {
-  position: absolute;
-  inset: 0px;
-  display: flex;
-}
-
-.rp-sheet__stage--bottom {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.rp-sheet__stage--top {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.rp-sheet__stage--left,
-.rp-sheet__stage--right {
-  flex-direction: row;
-  align-items: center;
+  pointer-events: none;
 }
 
 /**
@@ -180,13 +170,10 @@
   --rp-outline-style: none;
   outline-style: none;
 
-  /* The slide in and out, from the edge the sheet is pinned to. */
-  translate: 0 0;
-  transition: var(--rp-motion) translate 250ms cubic-bezier(0.32, 0.72, 0, 1);
-
+  /* Its padding is the overscroll room the script adds outside it, so a dialog filling the
+   * panel fills the sheet. */
   &[data-exiting="true"] {
     pointer-events: none;
-    transition-duration: var(--rp-motion) 200ms;
   }
 }
 
@@ -199,19 +186,11 @@
 .rp-sheet__content--bottom {
   border-start-start-radius: var(--sheet-radius);
   border-start-end-radius: var(--sheet-radius);
-
-  &:where([data-entering="true"], [data-exiting="true"]) {
-    translate: 0 calc(100% + var(--sheet-inset));
-  }
 }
 
 .rp-sheet__content--top {
   border-end-start-radius: var(--sheet-radius);
   border-end-end-radius: var(--sheet-radius);
-
-  &:where([data-entering="true"], [data-exiting="true"]) {
-    translate: 0 calc(-100% - var(--sheet-inset));
-  }
 }
 
 .rp-sheet__content--left,
@@ -221,26 +200,14 @@
   width: min(24rem, 96vw);
 }
 
-/* The placement is a physical edge, so the free space goes to the physical side opposite it, which
- * a margin says whatever the page's reading direction is. */
 .rp-sheet__content--left {
-  margin-right: auto;
   border-top-right-radius: var(--sheet-radius);
   border-bottom-right-radius: var(--sheet-radius);
-
-  &:where([data-entering="true"], [data-exiting="true"]) {
-    translate: calc(-100% - var(--sheet-inset)) 0;
-  }
 }
 
 .rp-sheet__content--right {
-  margin-left: auto;
   border-top-left-radius: var(--sheet-radius);
   border-bottom-left-radius: var(--sheet-radius);
-
-  &:where([data-entering="true"], [data-exiting="true"]) {
-    translate: calc(100% + var(--sheet-inset)) 0;
-  }
 }
 
 /* Detached: held off every edge, and rounded all round. */
@@ -258,14 +225,6 @@
 .rp-sheet__content--left[data-detached="true"],
 .rp-sheet__content--right[data-detached="true"] {
   height: calc(100% - var(--sheet-inset) * 2);
-}
-
-.rp-sheet__content--left[data-detached="true"] {
-  margin-right: auto;
-}
-
-.rp-sheet__content--right[data-detached="true"] {
-  margin-left: auto;
 }
 
 /**
@@ -323,10 +282,16 @@
   scrollbar-width: var(--rp-scrollbar-width);
   scrollbar-color: var(--rp-scrollbar-color);
   scrollbar-gutter: var(--rp-scrollbar-gutter);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Scrolls its own content only once the sheet is fully revealed, so a swipe on it while the sheet
+   * rests short of that moves the sheet instead. */
+  overflow: hidden;
   padding-inline: calc(var(--rp-spacing) * 5);
   padding-block: calc(var(--rp-spacing) * 2);
+}
+
+.rp-sheet__content[data-expanded="true"] .rp-sheet__body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /**
