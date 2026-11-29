@@ -1,4 +1,4 @@
-import type { SheetPlacement } from "@/components/sheet";
+import type { SheetPlacement, SheetSnapPoint } from "@/components/sheet";
 
 export interface SheetFixtureProps {
   defaultOpen?: boolean;
@@ -6,6 +6,9 @@ export interface SheetFixtureProps {
   isDismissable?: boolean;
   isDetached?: boolean;
   placement?: SheetPlacement;
+  snapPoints?: SheetSnapPoint[];
+  /** Gives the body more content than fits, so the sheet stands taller than its snap points. */
+  withTallBody?: boolean;
   variant?: "opaque" | "blur" | "transparent";
   /** Opens the sheet from inside an open modal. */
   insideModal?: boolean;

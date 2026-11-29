@@ -54,6 +54,10 @@ export const getSwipeConfig = (placement: SheetPlacement): SheetSwipeConfig => {
   };
 };
 
+/** A snap point as a CSS length: a number is pixels. */
+export const snapPointLength = (point: number | string): string =>
+  typeof point === "number" ? `${point}px` : point;
+
 /** The resting flex alignment, [x, y], for each edge. */
 export const POSITION_ALIGNMENT: Record<SheetPlacement, [string, string]> = {
   bottom: ["center", "flex-end"],

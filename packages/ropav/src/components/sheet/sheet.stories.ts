@@ -218,6 +218,99 @@ export const ScrollableContent: Story = {
   }),
 };
 
+/**
+ * `snapPoints` are places the sheet rests short of its full size, each the length of sheet left
+ * showing, smallest first: pixels, or any CSS length, a percentage being of the sheet. It opens at
+ * the first, and swiped past the last it reveals all of itself. The page stays clear until then,
+ * and the body only scrolls its content once the sheet is fully out.
+ */
+export const SnapPoints: Story = {
+  render: () => ({
+    components,
+    setup: () => ({ rows: Array.from({ length: 24 }, (_, index) => index + 1) }),
+    template: `
+      <Sheet :snap-points="[148, 355]">
+        <Button variant="secondary">Open at 148px</Button>
+        <SheetBackdrop>
+          <SheetContent>
+            <SheetDialog>
+              <SheetHandle />
+              <SheetHeader><SheetHeading>Snap points</SheetHeading></SheetHeader>
+              <SheetBody>
+                <p class="text-sm text-[var(--rp-muted)]">
+                  This sheet opens with 148px showing and rests again at 355px. Drawn out past that,
+                  it shows all of itself and the page behind dims.
+                </p>
+                <p v-for="row in rows" :key="row" class="py-2 text-sm">Row {{ row }}</p>
+              </SheetBody>
+            </SheetDialog>
+          </SheetContent>
+        </SheetBackdrop>
+      </Sheet>
+    `,
+  }),
+};
+
+/** Any edge, and any CSS length: here a third and two thirds of the sheet, from each edge. */
+export const SnapPointsPercentages: Story = {
+  render: () => ({
+    components,
+    setup: () => ({ placements: ["bottom", "top", "left", "right"] }),
+    template: `
+      <div class="flex flex-wrap gap-3">
+        <Sheet
+          v-for="placement in placements"
+          :key="placement"
+          :placement="placement"
+          :snap-points="['33%', '66%']"
+        >
+          <Button variant="secondary">{{ placement }}</Button>
+          <SheetBackdrop>
+            <SheetContent>
+              <SheetDialog>
+                <SheetHandle />
+                <SheetHeader><SheetHeading>A third of the way</SheetHeading></SheetHeader>
+                <SheetBody>
+                  <p class="text-sm">Opens a third out, rests again at two thirds.</p>
+                </SheetBody>
+              </SheetDialog>
+            </SheetContent>
+          </SheetBackdrop>
+        </Sheet>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * A sheet that cannot be dismissed moves between its snap points but not below the smallest: it
+ * stops there however far it is pulled.
+ */
+export const SnapPointsNonDismissable: Story = {
+  render: () => ({
+    components,
+    setup: () => ({ rows: Array.from({ length: 12 }, (_, index) => index + 1) }),
+    template: `
+      <Sheet :is-dismissable="false" :snap-points="[120, 280]">
+        <Button variant="secondary">Open sheet</Button>
+        <SheetBackdrop>
+          <SheetContent>
+            <SheetDialog>
+              <SheetHandle />
+              <SheetHeader><SheetHeading>Now playing</SheetHeading></SheetHeader>
+              <SheetBody>
+                <p class="text-sm">Pull it down: it stops at 120px. Pull it up: it rests at 280px.</p>
+                <p v-for="row in rows" :key="row" class="py-2 text-sm">Track {{ row }}</p>
+              </SheetBody>
+              <SheetFooter><SheetClose><Button>Done</Button></SheetClose></SheetFooter>
+            </SheetDialog>
+          </SheetContent>
+        </SheetBackdrop>
+      </Sheet>
+    `,
+  }),
+};
+
 export const WithForm: Story = {
   render: () => ({
     components,

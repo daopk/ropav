@@ -1,6 +1,6 @@
 import type { OverlayTriggerState } from "../../composables/use-overlay-trigger-state";
 import type { SheetSwipeConfig } from "./sheet-stage";
-import type { SheetPlacement } from "./sheet.types";
+import type { SheetPlacement, SheetSnapPoint } from "./sheet.types";
 import type { sheetVariants } from "@ropav/styles";
 import type { ComputedRef } from "vue";
 
@@ -17,6 +17,8 @@ export interface SheetContext {
   placement: ComputedRef<SheetPlacement>;
   isDismissable: ComputedRef<boolean>;
   isDetached: ComputedRef<boolean>;
+  /** The resting places short of full size; empty for a sheet that only rests fully revealed. */
+  snapPoints: ComputedRef<SheetSnapPoint[]>;
 }
 
 /**

@@ -102,6 +102,7 @@ export const CONFIGURATION_ATTRIBUTES = [
   "selection-mode",
   "side",
   "size",
+  "snap-points",
   "slot",
   "swapped",
   "theme",

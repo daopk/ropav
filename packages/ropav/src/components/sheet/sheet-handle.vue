@@ -10,7 +10,7 @@ const props = defineProps<SheetHandleProps>();
 
 defineSlots<{ default?: () => unknown }>();
 
-const { isDismissable, placement, slots, state } = useSheetContext();
+const { isDismissable, placement, slots, snapPoints, state } = useSheetContext();
 
 const styles = computed(() => slots.value.handle({ class: props.class }));
 
@@ -21,6 +21,7 @@ const styles = computed(() => slots.value.handle({ class: props.class }));
  */
 const drag = useSheetHandleDrag({
   close: () => state.close(),
+  hasSnapPoints: () => snapPoints.value.length > 0,
   isDismissable: () => isDismissable.value,
   isOpen: () => state.isOpen.value,
   placement: () => placement.value,

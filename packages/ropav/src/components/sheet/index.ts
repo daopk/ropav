@@ -41,6 +41,7 @@ export type {
   SheetHeaderProps,
   SheetHeadingProps,
   SheetPlacement,
+  SheetSnapPoint,
   SheetRootEmits as SheetEmits,
   SheetRootProps as SheetProps,
   SheetTriggerProps,

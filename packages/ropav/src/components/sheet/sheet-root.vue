@@ -56,6 +56,7 @@ provideSheetContext({
   isDismissable: computed(() => props.isDismissable),
   labelledBy: trigger.triggerId,
   placement,
+  snapPoints: computed(() => props.snapPoints ?? []),
   slots: computed(() => sheetVariants({ placement: placement.value })),
   state,
 });

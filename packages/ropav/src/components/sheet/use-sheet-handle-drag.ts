@@ -321,6 +321,14 @@ export const useSheetHandleDrag = (options: UseSheetHandleDragOptions) => {
     const point = state.axis === "y" ? event.clientY : event.clientX;
     const dialog = scroller.querySelector<HTMLElement>("[data-sheet-content]");
     const box = dialog?.getBoundingClientRect();
+    const extent =
+      state.axis === "y"
+        ? scroller.scrollHeight - scroller.clientHeight
+        : scroller.scrollWidth - scroller.clientWidth;
+    const placement = toValue(options.placement);
+    const isDismissable = toValue(options.isDismissable);
+    // A bottom or right sheet is out of sight at scroll 0; a top or left one at the far end.
+    const exited = placement === "bottom" || placement === "right" ? 0 : Math.max(0, extent);
 
     const target = cancelled
       ? state.scroll
@@ -329,12 +337,9 @@ export const useSheetHandleDrag = (options: UseSheetHandleDragOptions) => {
         : sheetDismissTarget({
             current,
             elapsed: event.timeStamp - state.startedAt,
-            extent:
-              state.axis === "y"
-                ? scroller.scrollHeight - scroller.clientHeight
-                : scroller.scrollWidth - scroller.clientWidth,
-            isDismissable: toValue(options.isDismissable),
-            placement: toValue(options.placement),
+            extent,
+            isDismissable,
+            placement,
             rest: state.scroll,
             size: (state.axis === "y" ? box?.height : box?.width) ?? 0,
             travel: point - state.origin,
@@ -348,12 +353,13 @@ export const useSheetHandleDrag = (options: UseSheetHandleDragOptions) => {
     }
 
     animateSheetScroll(scroller, state.axis, current, target, () => {
-      // A panel touching the viewport's edge can stay intersecting at zero area, so the observer
-      // may never report it gone: the release that sent it out closes it.
+      // A panel touching the viewport's edge can stay intersecting at zero area — WebKit reports it
+      // so — and the observer never sees it gone: a release that sent it out closes it. Only a
+      // sheet that can be dismissed: one that cannot rests its smallest point where the exit was.
       if (
         !cancelled &&
-        !toValue(options.hasSnapPoints) &&
-        target !== state.scroll &&
+        isDismissable &&
+        Math.abs(target - exited) < 0.5 &&
         scroller.isConnected &&
         toValue(options.isOpen)
       ) {

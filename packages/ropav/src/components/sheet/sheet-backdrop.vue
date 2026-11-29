@@ -20,6 +20,7 @@ import {
   registerSheet,
   scrollAlongAxis,
   sheetStack,
+  snapPointLength,
   snapScrollPosition,
   supportsViewTimeline,
   timelineName,
@@ -400,12 +401,29 @@ provideSheetOverlayContext({
 });
 
 /**
+ * Where along the sheet's way in the page starts to dim: from the first pixel, or for a sheet with
+ * snap points from its last one, so the page stays clear while the sheet rests part way and dims
+ * only as the sheet is drawn out past them. A sheet that leaves by the start edge runs the range
+ * the other way.
+ */
+const dimRange = computed(() => {
+  const { before, viewRange } = swipe.value;
+  const points = context.snapPoints.value;
+  const last = points.at(-1);
+  const start = last === undefined ? "0%" : snapPointLength(last);
+
+  if (!before) return `${viewRange} ${start} ${viewRange} 100%`;
+
+  return `${viewRange} calc(100% - 100%) ${viewRange} calc(100% - ${start})`;
+});
+
+/**
  * The dimming layer fades with the sheet's own position, on the dialog's view timeline: the further
  * the sheet is swiped out, the lighter the page behind it. Where view timelines are missing, it
  * fades on a clock as the sheet opens and closes instead.
  */
 const dimStyle = computed<CSSProperties>(() => {
-  const { viewDirection, viewIterations, viewRange } = swipe.value;
+  const { viewDirection, viewIterations } = swipe.value;
 
   if (supportsViewTimeline) {
     return {
@@ -414,7 +432,7 @@ const dimStyle = computed<CSSProperties>(() => {
       animationFillMode: "both",
       animationIterationCount: viewIterations,
       animationName: "rp-sheet-backdrop",
-      animationRange: `${viewRange} 0% ${viewRange} 100%`,
+      animationRange: dimRange.value,
       animationTimeline: timelineName(stackIndex.value),
       animationTimingFunction: "linear",
     } as CSSProperties;

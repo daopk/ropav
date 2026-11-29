@@ -87,6 +87,41 @@ describe("Sheet", () => {
     expect(slot("sheet-dialog")!.className).toContain("rp-sheet__dialog--left");
   });
 
+  it("places a marker for each snap point, the first marked as where it opens", async () => {
+    render({ defaultOpen: true, snapPoints: [148, "40%"] });
+    await settle();
+
+    const markers = [...document.body.querySelectorAll<HTMLElement>("[data-sheet-detent]")];
+
+    expect(slot("sheet-content")).toHaveAttribute("data-snap-points", "true");
+    // A number is pixels; any other length is used as written, a percentage being of the sheet.
+    expect(markers.map((marker) => marker.style.top)).toEqual(["148px", "40%"]);
+    expect(markers.map((marker) => marker.hasAttribute("data-sheet-initial"))).toEqual([
+      true,
+      false,
+    ]);
+    expect(markers[0]!.parentElement).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("measures each point in from the edge the sheet rests against", async () => {
+    render({ defaultOpen: true, placement: "right", snapPoints: [120] });
+    await settle();
+
+    const marker = document.body.querySelector<HTMLElement>("[data-sheet-detent]")!;
+
+    // Leaving by the right, the sheet's leading edge is its left one.
+    expect(marker.style.left).toBe("120px");
+    expect(marker.style.scrollSnapAlign).toBe("start");
+  });
+
+  it("has no snap markers without snap points", async () => {
+    render({ defaultOpen: true });
+    await settle();
+
+    expect(document.body.querySelector("[data-sheet-detent]")).toBeNull();
+    expect(slot("sheet-content")).not.toHaveAttribute("data-snap-points");
+  });
+
   it("carries the backdrop's variant on the dimming layer", async () => {
     render({ defaultOpen: true, variant: "blur" });
     await settle();

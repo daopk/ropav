@@ -5,6 +5,12 @@ import type { CSSProperties } from "vue";
 /** The physical edge of the screen a sheet comes from. */
 export type SheetPlacement = "top" | "bottom" | "left" | "right";
 
+/**
+ * How much of a sheet shows when it rests at a snap point: a number of pixels, or any CSS length,
+ * where a percentage is of the sheet's own size.
+ */
+export type SheetSnapPoint = number | string;
+
 export interface SheetRootProps {
   isOpen?: boolean;
   defaultOpen?: boolean;
@@ -22,6 +28,12 @@ export interface SheetRootProps {
   isDismissable?: boolean;
   /** Holds the sheet off the edges of the screen, rounded all round. @default false */
   isDetached?: boolean;
+  /**
+   * Places the sheet can rest short of its full size, each the length of sheet left showing, listed
+   * smallest first. It opens at the first; drawn out past the last, it reveals all of itself, which
+   * needs no point of its own. The page behind stays clear until the sheet is past the last point.
+   */
+  snapPoints?: SheetSnapPoint[];
 }
 
 export interface SheetRootEmits {

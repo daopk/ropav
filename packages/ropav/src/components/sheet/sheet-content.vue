@@ -2,19 +2,19 @@
 import type { SheetContentProps } from "./sheet.types";
 import type { CSSProperties } from "vue";
 
-import { computed, shallowRef, watch } from "vue";
+import { computed, onScopeDispose, shallowRef, watch } from "vue";
 
 import { dataAttr } from "../../utils/assertion";
 import { OverlayDismissButton } from "../overlay";
 
-import { POSITION_ALIGNMENT, viewportPadding } from "./sheet-stage";
+import { POSITION_ALIGNMENT, snapPointLength, viewportPadding } from "./sheet-stage";
 import { useSheetContext, useSheetOverlayContext } from "./sheet.context";
 
 const props = defineProps<SheetContentProps>();
 
 defineSlots<{ default?: () => unknown }>();
 
-const { isDetached, isDismissable, placement, slots, state } = useSheetContext();
+const { isDetached, isDismissable, placement, slots, snapPoints, state } = useSheetContext();
 const overlay = useSheetOverlayContext();
 
 const scroller = shallowRef<HTMLElement | null>(null);
@@ -40,26 +40,94 @@ const isTransitioning = computed(
 
 /**
  * A sheet that cannot be dismissed cannot be swiped out either: while it rests, the stage is moved
- * so the scroll travel ends at the sheet, leaving a pixel so the scroller stays scrollable and the
- * browser still shows its own overscroll bounce. Opening and closing need the full travel back.
+ * so the scroll travel ends at its smallest snap point, or at the sheet itself when it has none.
+ * Opening and closing need the full travel back.
  */
 const isClamped = computed(() => !isDismissable.value && !isTransitioning.value);
 
-const CLAMPED_TRAVEL = "1px";
+const hasSnapPoints = computed(() => snapPoints.value.length > 0);
+
+/**
+ * How far the sheet scrolls from its smallest snap point to all of it showing: the distance from
+ * that point's marker to the far edge of the stage. Read off the rendered markers, so a point may
+ * be any CSS length, and off layout offsets, so no transform an animation sets can skew it.
+ */
+const snapTravel = shallowRef(0);
+
+const measureSnapTravel = () => {
+  const box = stage.value;
+  const panel = element.value;
+
+  if (!box || !panel) return;
+
+  const { after, axis } = swipe.value;
+  const stageSize = axis === "y" ? box.clientHeight : box.clientWidth;
+  let travel = 0;
+
+  for (const marker of panel.querySelectorAll<HTMLElement>("[data-sheet-detent]")) {
+    let offset = 0;
+    let node: HTMLElement | null = marker;
+
+    while (node && node !== box) {
+      offset += axis === "y" ? node.offsetTop : node.offsetLeft;
+      node = node.offsetParent as HTMLElement | null;
+    }
+
+    // A marker sits on its point's start edge for a sheet that leaves by the end edge, and on its
+    // end edge for one that leaves by the start: the smallest point is the one that travels most.
+    const size = axis === "y" ? marker.offsetHeight : marker.offsetWidth;
+
+    travel = Math.max(travel, after ? stageSize - offset : offset + size);
+  }
+
+  snapTravel.value = travel;
+};
+
+let travelObserver: ResizeObserver | undefined;
+
+watch(
+  // Keyed on the points' values, since an inline array is a new one on every render of the parent.
+  [stage, element, () => !isDismissable.value && snapPoints.value.join(" ")],
+  ([box, panel, key]) => {
+    travelObserver?.disconnect();
+    travelObserver = undefined;
+
+    if (!box || !panel || key === false || key === "") return;
+
+    measureSnapTravel();
+
+    if (typeof ResizeObserver === "undefined") return;
+
+    travelObserver = new ResizeObserver(measureSnapTravel);
+    travelObserver.observe(box);
+    travelObserver.observe(panel);
+  },
+  { flush: "post" },
+);
+
+onScopeDispose(() => travelObserver?.disconnect());
+
+/**
+ * At least a pixel, so the scroller stays scrollable and the browser still shows its own
+ * overscroll bounce when there is nowhere to go.
+ */
+const clampedTravel = computed(
+  () => `${hasSnapPoints.value ? Math.max(1, snapTravel.value) : 1}px`,
+);
 
 /** Where the stage sits in the scroll content: a viewport in, so it can scroll off the start. */
 const stageStart = computed(() => {
   const { after, axis } = swipe.value;
 
   return isClamped.value && after
-    ? CLAMPED_TRAVEL
+    ? clampedTravel.value
     : `calc(${viewport.value} + ${viewportPadding(after, axis)})`;
 });
 
 const endMarker = computed(() => {
   const { before } = swipe.value;
 
-  if (isClamped.value && before) return `calc(${CLAMPED_TRAVEL} + ${viewport.value})`;
+  if (isClamped.value && before) return `calc(${clampedTravel.value} + ${viewport.value})`;
 
   return `calc(${stageStart.value} + ${viewport.value})`;
 });
@@ -154,10 +222,54 @@ const contentStyle = computed<CSSProperties>(() => {
 });
 
 /**
- * Keep the sheet where it is on screen when the geometry switches between clamped and not, by
- * moving the scroll by as much as the stage moved.
+ * The box the snap markers are placed in: the panel less its overscroll padding, so a percentage
+ * is of the sheet that shows.
  */
-let stageOffsetBefore: number | null = null;
+const detentsStyle = computed<CSSProperties>(() => {
+  const style: CSSProperties = { inset: "0px", pointerEvents: "none", position: "absolute" };
+
+  if (isDetached.value) return style;
+
+  return { ...style, [placement.value]: swipe.value.axis === "y" ? "100vh" : "100vw" };
+});
+
+/**
+ * A marker `point` in from the sheet's leading edge. It moves with the sheet, so snapping it with a
+ * viewport of `scroll-margin` rests it on the edge of the screen, with exactly `point` of the sheet
+ * showing. The point is an inset rather than part of the margin, so a percentage is of the sheet.
+ */
+const detentStyle = (point: string): CSSProperties => {
+  const { after, axis } = swipe.value;
+  const viewport = axis === "y" ? "100dvh" : "100dvw";
+  const style: CSSProperties = {
+    height: "1px",
+    position: "absolute",
+    scrollSnapAlign: after ? "start" : "end",
+    width: "1px",
+  };
+
+  if (axis === "y") {
+    return after
+      ? { ...style, left: "0px", scrollMarginTop: viewport, top: point }
+      : { ...style, bottom: point, left: "0px", scrollMarginBottom: viewport };
+  }
+
+  return after
+    ? { ...style, left: point, scrollMarginLeft: viewport, top: "0px" }
+    : { ...style, right: point, scrollMarginRight: viewport, top: "0px" };
+};
+
+const detents = computed(() =>
+  snapPoints.value.map((point) => detentStyle(snapPointLength(point))),
+);
+
+/**
+ * Keep the sheet where it is on screen when the geometry switches between clamped and not, by
+ * moving the scroll by as much as the stage moved. Both are read before the switch: shrinking the
+ * scroll range clamps the scroll position to it before anything here runs again, so a position read
+ * after would already have lost the place the sheet was resting at.
+ */
+let before: { offset: number; scroll: number } | null = null;
 
 const stageOffset = () => {
   const node = stage.value;
@@ -167,10 +279,16 @@ const stageOffset = () => {
   return swipe.value.axis === "y" ? node.offsetTop : node.offsetLeft;
 };
 
+const scrollPosition = (node: HTMLElement) =>
+  swipe.value.axis === "y" ? node.scrollTop : node.scrollLeft;
+
 watch(
   isClamped,
   () => {
-    stageOffsetBefore = stageOffset();
+    const offset = stageOffset();
+    const node = scroller.value;
+
+    before = offset === null || !node ? null : { offset, scroll: scrollPosition(node) };
   },
   { flush: "pre" },
 );
@@ -178,17 +296,17 @@ watch(
 watch(
   isClamped,
   () => {
-    const after = stageOffset();
+    const offset = stageOffset();
     const node = scroller.value;
 
-    if (stageOffsetBefore === null || after === null || !node) return;
+    if (before === null || offset === null || !node) return;
 
-    const delta = after - stageOffsetBefore;
+    const next = before.scroll + offset - before.offset;
 
-    if (swipe.value.axis === "y") node.scrollTop += delta;
-    else node.scrollLeft += delta;
+    if (swipe.value.axis === "y") node.scrollTop = next;
+    else node.scrollLeft = next;
 
-    stageOffsetBefore = null;
+    before = null;
   },
   { flush: "post" },
 );
@@ -244,10 +362,20 @@ const onKeydown = (event: KeyboardEvent) => overlay?.onKeydown(event);
         :data-expanded="dataAttr(overlay?.isExpanded.value)"
         :data-placement="placement"
         data-slot="sheet-content"
+        :data-snap-points="dataAttr(hasSnapPoints)"
         :style="contentStyle"
         @keydown="onKeydown"
       >
         <OverlayDismissButton v-if="isDismissable && overlay" :close="overlay.close" />
+        <div v-if="hasSnapPoints" aria-hidden="true" :style="detentsStyle">
+          <div
+            v-for="(detent, index) in detents"
+            :key="index"
+            data-sheet-detent
+            :data-sheet-initial="index === 0 ? '' : undefined"
+            :style="detent"
+          />
+        </div>
         <slot />
       </div>
     </div>

@@ -293,4 +293,213 @@ describe("Sheet stage (browser)", () => {
       expect(slot("sheet-scroller")).not.toHaveAttribute("data-handle-dragging");
     });
   });
+  describe("snap points", () => {
+    /** How much of the dialog is on screen, measured from the edge it rests against. */
+    const showing = (placement: "bottom" | "top" | "left" | "right" = "bottom") => {
+      const box = rect("sheet-dialog");
+
+      if (placement === "bottom") return innerHeight - box.top;
+      if (placement === "top") return box.bottom;
+      if (placement === "left") return box.right;
+
+      return innerWidth - box.left;
+    };
+
+    const frames = async (count = 3) => {
+      for (let index = 0; index < count; index++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    };
+
+    const settled = () => new Promise((resolve) => setTimeout(resolve, 700));
+
+    /**
+     * A pointer drag on the handle. Slow is a drag of events far enough apart, held still before
+     * letting go, that it is no flick; fast is a flick. The framework's own drag cannot do either:
+     * it is one jump, and loses the handle as the handle moves with it.
+     */
+    const dragHandle = async (distance: number, speed: "slow" | "fast") => {
+      const handle = slot("sheet-handle")!;
+      const box = handle.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const init = { bubbles: true, button: 0, buttons: 1, pointerId: 1, pointerType: "mouse" };
+      const at = (offset: number) => ({ clientX: x, clientY: y + offset });
+      const steps = speed === "slow" ? 10 : 3;
+      const gap = speed === "slow" ? 40 : 8;
+
+      handle.dispatchEvent(new PointerEvent("pointerdown", { ...init, ...at(0) }));
+
+      for (let step = 1; step <= steps; step++) {
+        await new Promise((resolve) => setTimeout(resolve, gap));
+        handle.dispatchEvent(
+          new PointerEvent("pointermove", { ...init, ...at((distance * step) / steps) }),
+        );
+      }
+
+      if (speed === "slow") {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        handle.dispatchEvent(new PointerEvent("pointermove", { ...init, ...at(distance) }));
+      }
+
+      handle.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0, ...at(distance) }));
+    };
+
+    it("opens at the first point, not expanded, with the page still clear", async () => {
+      await open({ snapPoints: [148, 355], withTallBody: true });
+
+      expect(showing()).toBeCloseTo(148, 0);
+      expect(slot("sheet-content")).toHaveAttribute("data-snap-points", "true");
+      expect(slot("sheet-content")).not.toHaveAttribute("data-expanded");
+      expect(getComputedStyle(slot("sheet-body")!).overflowY).not.toBe("auto");
+      expect(Number(getComputedStyle(slot("sheet-backdrop")!).opacity)).toBeLessThan(0.05);
+    });
+
+    it.each(["bottom", "top", "left", "right"] as const)(
+      "reads a percentage as a share of a %s sheet",
+      async (placement) => {
+        await open({ placement, snapPoints: ["33%", "66%"], withTallBody: true });
+
+        const size =
+          placement === "bottom" || placement === "top"
+            ? rect("sheet-dialog").height
+            : rect("sheet-dialog").width;
+
+        expect(showing(placement)).toBeCloseTo(size * 0.33, 0);
+      },
+    );
+
+    it("is snapped to by the browser's own scrolling, not only by the handle", async () => {
+      await open({ snapPoints: [148, 355], withTallBody: true });
+
+      const scroller = slot("sheet-scroller")!;
+
+      // Most of the way from the first point to the second, then left to the browser.
+      scroller.scrollTo({ top: scroller.scrollTop + (355 - 148) * 0.8 });
+      await settled();
+
+      expect(showing()).toBeCloseTo(355, 0);
+      expect(slot("sheet-overlay")).not.toBeNull();
+    });
+
+    it("dims the page and lets the body scroll only once drawn out past the last point", async () => {
+      await open({ snapPoints: [148, 355], withTallBody: true });
+
+      const scroller = slot("sheet-scroller")!;
+
+      swipeTo(scroller.scrollHeight);
+      await settled();
+
+      expect(showing()).toBeCloseTo(rect("sheet-dialog").height, 0);
+      expect(slot("sheet-content")).toHaveAttribute("data-expanded", "true");
+      expect(getComputedStyle(slot("sheet-body")!).overflowY).toBe("auto");
+      expect(Number(getComputedStyle(slot("sheet-backdrop")!).opacity)).toBeCloseTo(1, 1);
+    });
+
+    it("lands a slow handle drag on the nearest point, and stays there", async () => {
+      await open({ snapPoints: [148, 355], withHandle: true, withTallBody: true });
+
+      // Up from 148px to 300px showing: nearer 355 than 148 or the whole sheet.
+      await dragHandle(-(300 - 148), "slow");
+      await settled();
+
+      expect(showing()).toBeCloseTo(355, 0);
+      expect(slot("sheet-scroller")).not.toHaveAttribute("data-handle-dragging");
+
+      // Snapping is back on, and the browser agrees this is a place to rest.
+      await frames(5);
+
+      expect(showing()).toBeCloseTo(355, 0);
+    });
+
+    it("carries a flick of the handle on to the next point", async () => {
+      await open({ snapPoints: [148, 355], withHandle: true, withTallBody: true });
+
+      // A short, fast pull up: nearer 148 than 355, but a flick goes on to the next.
+      await dragHandle(-40, "fast");
+      await settled();
+
+      expect(showing()).toBeCloseTo(355, 0);
+    });
+
+    it("closes when its handle is flicked down from the first point", async () => {
+      const { changes } = await open({
+        snapPoints: [148, 355],
+        withHandle: true,
+        withTallBody: true,
+      });
+
+      await dragHandle(60, "fast");
+      await gone();
+
+      expect(changes).toEqual([true, false]);
+    });
+
+    it.each([
+      ["bottom", 0],
+      ["top", "max"],
+    ] as const)("closes a %s sheet swiped out from its first point", async (placement, to) => {
+      const { changes } = await open({ placement, snapPoints: [148, 355], withTallBody: true });
+      const scroller = slot("sheet-scroller")!;
+
+      swipeTo(to === "max" ? scroller.scrollHeight - scroller.clientHeight : 0);
+      await gone();
+
+      expect(changes).toEqual([true, false]);
+    });
+
+    it("opens at its first point when that is not its smallest, though it cannot be dismissed", async () => {
+      // A short sheet, so half of it is less than 120px: the smallest point is the second.
+      await open({ isDismissable: false, snapPoints: [120, "50%"] });
+
+      expect(rect("sheet-dialog").height / 2).toBeLessThan(120);
+
+      // Still there once it has settled into its clamped geometry, which shortens the scroll range.
+      await settled();
+
+      expect(showing()).toBeCloseTo(120, 0);
+    });
+
+    it("stops at the smallest point when it cannot be dismissed, and still closes promptly", async () => {
+      const { changes } = await open({
+        isDismissable: false,
+        snapPoints: [120, "50%"],
+        withTallBody: true,
+      });
+
+      expect(showing()).toBeCloseTo(120, 0);
+
+      swipeTo(0);
+      await settled();
+
+      expect(showing()).toBeCloseTo(120, 0);
+      expect(changes).toEqual([true]);
+
+      // Out to the second point and back down: it moves between points, just not below them.
+      const scroller = slot("sheet-scroller")!;
+
+      swipeTo(scroller.scrollTop + rect("sheet-dialog").height / 2 - 120);
+      await settled();
+
+      expect(showing()).toBeCloseTo(rect("sheet-dialog").height / 2, 0);
+
+      let seen = false;
+
+      slot("sheet-overlay")!.addEventListener("rp-sheet-close", () => {
+        seen = true;
+      });
+
+      const started = performance.now();
+
+      await userEvent.click(
+        [...slot("sheet-dialog")!.querySelectorAll<HTMLElement>("button")].find(
+          (button) => button.textContent?.trim() === "Done",
+        )!,
+      );
+      await gone();
+
+      expect(seen).toBe(true);
+      expect(performance.now() - started).toBeLessThan(1500);
+    });
+  });
 });

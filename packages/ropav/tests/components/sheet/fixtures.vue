@@ -35,8 +35,10 @@ const props = withDefaults(defineProps<SheetFixtureProps>(), {
   isDismissable: undefined,
   isOpen: undefined,
   placement: undefined,
+  snapPoints: undefined,
   variant: undefined,
   withHandle: undefined,
+  withTallBody: undefined,
   withoutHeading: undefined,
 });
 
@@ -75,6 +77,7 @@ const emit = defineEmits<{ openChange: [isOpen: boolean] }>();
       :is-dismissable="props.isDismissable"
       :is-open="props.isOpen"
       :placement="props.placement"
+      :snap-points="props.snapPoints"
       @open-change="emit('openChange', $event)"
     >
       <SheetTrigger>Open sheet</SheetTrigger>
@@ -88,6 +91,7 @@ const emit = defineEmits<{ openChange: [isOpen: boolean] }>();
             </SheetHeader>
             <SheetBody>
               <button data-testid="body-button" type="button">In the body</button>
+              <div v-if="props.withTallBody" data-testid="tall" style="height: 1200px" />
             </SheetBody>
             <SheetFooter>
               <SheetClose><Button>Done</Button></SheetClose>
