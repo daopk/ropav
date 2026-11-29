@@ -76,11 +76,11 @@
 /* Similar to select popover styles */
 .rp-dropdown__popover {
   /* The same floor at every width, and a cap of the screen less a 1rem margin on each side, which
-   * the floor gives way to on a screen too narrow for both. The cap used to be `48svw`, which on a
-   * phone is narrower than the floor - 180px of a 375px screen against 220 - so the floor only
-   * applied from 48rem up and the row's icons were what got squeezed below it. */
+   * the floor gives way to on a screen too narrow for both. On a wide screen the cap is about half
+   * of it, never under 24rem: `48svw` alone is narrower than the floor on a phone - 180px of a
+   * 375px screen against 220 - which squeezed the row's icons below it. */
   min-width: min(calc(var(--rp-spacing) * 55), 100%, calc(100svw - 2rem));
-  max-width: min(100%, calc(100svw - 2rem));
+  max-width: min(100%, calc(100svw - 2rem), max(48svw, 24rem));
   transform-origin: var(--trigger-anchor-point);
   scroll-padding-block: var(--rp-spacing);
   scrollbar-width: var(--rp-scrollbar-width);

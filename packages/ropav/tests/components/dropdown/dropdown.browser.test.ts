@@ -211,6 +211,31 @@ describe("Dropdown (browser)", () => {
       result.unmount();
     });
 
+    /*
+     * The screen less its margins is the cap only where that is narrow. On a wide screen a long
+     * label would otherwise stretch the menu nearly across it; it stops near half the width.
+     */
+    it("stops a long label short of half a wide screen", async () => {
+      await page.viewport(1440, initial.height);
+
+      const result = render();
+
+      place(result);
+
+      const popover = await open(result);
+      const label = popover.querySelector<HTMLElement>('[data-slot="label"]')!;
+
+      label.textContent = "A label long enough to run well past the floor ".repeat(6).trim();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+
+      const rect = measure(popover);
+
+      expect(rect.width).toBeGreaterThan(400);
+      expect(rect.width).toBeLessThanOrEqual(innerWidth * 0.5);
+
+      result.unmount();
+    });
+
     it("gives the floor up rather than overflow a screen narrower than it", async () => {
       await page.viewport(240, initial.height);
 
