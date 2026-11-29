@@ -351,9 +351,9 @@ describe("Drawer (browser)", () => {
 
 /*
  * On a touch screen the blur stands down while the backdrop moves. The drawer's fade is a
- * transition that starts once `data-entering` clears, so the close is where that shows: the whole
- * fade out runs without the blur. Touch emulation is what flips `(hover: none) and
- * (pointer: coarse)` in this browser.
+ * transition that starts once `data-entering` clears, so the open holds the filter back with an
+ * animation as long as the fade rather than with the attribute. Touch emulation is what flips
+ * `(hover: none) and (pointer: coarse)` in this browser.
  */
 describe("the blurred backdrop on a touch screen", () => {
   const touch = (enabled: boolean) =>
@@ -365,6 +365,49 @@ describe("the blurred backdrop on a touch screen", () => {
   afterEach(async () => {
     // Set on the page, which outlives this file.
     await touch(false);
+  });
+
+  it("holds the blur back until the backdrop has faded in", async () => {
+    await touch(true);
+
+    const result = render({ variant: "blur" });
+
+    // So the fade cannot finish, and the blur land, before the assertions below read it.
+    startSlowMotion();
+    await userEvent.click(triggerOf(result));
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
+    const backdrop = slot("drawer-backdrop")!;
+
+    // The fade starts once the entry state clears, which is the frame after the backdrop mounts.
+    await expect.poll(() => backdrop.getAttribute("data-entering")).toBeNull();
+
+    // Mid-fade, and the filter is still held off - `none`, not a blur of nothing.
+    expect(Number(getComputedStyle(backdrop).opacity)).toBeLessThan(1);
+    expect(getComputedStyle(backdrop).backdropFilter).toBe("none");
+    expect(getComputedStyle(backdrop).animationName).toBe("rp-drawer-backdrop-hold-blur");
+
+    stopSlowMotion();
+    finishAnimations(backdrop);
+
+    expect(getComputedStyle(backdrop).backdropFilter).toContain("blur(");
+
+    finishAnimations(slot("drawer-content")!);
+    finishAnimations(slot("drawer-dialog")!);
+    await close(backdrop);
+  });
+
+  it("blurs as soon as the backdrop settles under a mouse", async () => {
+    const result = render({ variant: "blur" });
+    const backdrop = await open(result);
+
+    // The hold is a touch screen's alone.
+    expect(getComputedStyle(backdrop).animationName).toBe("none");
+    expect(getComputedStyle(backdrop).backdropFilter).toContain("blur(");
+
+    await close(backdrop);
   });
 
   it("drops the blur while the backdrop fades out", async () => {

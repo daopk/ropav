@@ -82,11 +82,21 @@
   }
 
   /* A `backdrop-filter` across the whole viewport costs a mid-range phone's GPU enough that the
-   * fade drops its frames. On a touch screen the blur stands down while the backdrop is entering
-   * or exiting, so the dim moves on its own. The fade here is a transition that only starts once
-   * `data-entering` clears, so this spares the close in full and the open only its first frame.
-   * Here rather than on the blur modifier, so it also holds a filter a caller set. */
+   * fade drops its frames. On a touch screen the dim moves on its own and the blur waits for it.
+   *
+   * The fade here is a transition, and it only starts once `data-entering` clears, so holding the
+   * filter back while that attribute is set would spare the open its first frame and no more.
+   * Once it clears, an animation as long as the fade holds the filter at `none` and then lets go,
+   * so the blur lands as the backdrop finishes fading in. An animation rather than a delayed
+   * transition, which would fill its delay with `blur(0px)` - nothing to see, but still a filter
+   * for the GPU to run. The close drops the filter on its first frame, so the whole fade out
+   * runs without it. Here rather than on the blur modifier, so it also holds a filter a caller
+   * set. */
   @media (hover: none) and (pointer: coarse) {
+    &:not([data-entering="true"], [data-exiting="true"]) {
+      animation: var(--rp-motion) rp-drawer-backdrop-hold-blur 250ms;
+    }
+
     &[data-entering="true"],
     &[data-exiting="true"] {
       -webkit-backdrop-filter: none;
@@ -96,6 +106,15 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: var(--rp-motion) none;
+  }
+}
+
+/* Holds the backdrop's filter off for as long as the keyframes run; see the touch-screen rule above. */
+@keyframes rp-drawer-backdrop-hold-blur {
+  from,
+  to {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
