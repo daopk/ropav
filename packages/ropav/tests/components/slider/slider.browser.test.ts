@@ -828,6 +828,30 @@ describe("Slider (browser)", () => {
       unmount();
     });
 
+    it("keeps the marks off a bare vertical track, as far as with a label", async () => {
+      const gap = (props: Record<string, unknown>) => {
+        const { container, unmount } = renderSlider({
+          class: "h-64",
+          defaultValue: 30,
+          marks: [0, 30, 100],
+          orientation: "vertical",
+          ...props,
+        });
+        const between =
+          slot(container, "slider-marks").getBoundingClientRect().left -
+          slot(container, "slider-track").getBoundingClientRect().right;
+
+        unmount();
+
+        return between;
+      };
+
+      const labelled = gap({});
+
+      expect(labelled).toBeGreaterThan(0);
+      expect(gap({ withoutLabel: true, withoutOutput: true })).toBeCloseTo(labelled, 0);
+    });
+
     it("counts them from the right in a right-to-left layout", async () => {
       const { container, unmount } = renderVapor(RtlSliderFixture, {
         props: { defaultValue: 20, marks: [0, 20, 100], step: 10, withSteps: true },

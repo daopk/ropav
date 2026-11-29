@@ -479,6 +479,12 @@
       grid-template-columns: auto auto;
       justify-content: center;
 
+      /* Repeats the orientation's gap between the track and the marks: a bare track drops its gap,
+       * and the marks' column still needs it. */
+      &:not(:has([data-slot="label"])):not(:has(.rp-slider__output)) {
+        column-gap: calc(var(--rp-spacing) * 2);
+      }
+
       [data-slot="label"],
       .rp-slider__output {
         grid-column: 1 / -1;
