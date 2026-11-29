@@ -111,6 +111,7 @@ export default defineConfig({
             { link: "/components/tooltip", text: "Tooltip" },
             { link: "/components/popover", text: "Popover" },
             { link: "/components/drawer", text: "Drawer" },
+            { link: "/components/sheet", text: "Sheet" },
             { link: "/components/alert-dialog", text: "AlertDialog" },
           ],
           text: "Overlays",

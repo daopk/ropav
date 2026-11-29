@@ -53,8 +53,10 @@ does not read its options by walking children, because a closed select has rende
 </Select>
 ```
 
-**3. Overlays take a positional trigger.** `Modal`, `Popover`, `Dropdown`, `Drawer` and
-`AlertDialog` make their *first child* the trigger. There is no trigger slot.
+**3. Overlays take a positional trigger.** `Modal`, `Popover`, `Dropdown`, `Drawer`, `Sheet`
+and `AlertDialog` make their *first child* the trigger. There is no trigger slot. `Sheet` takes
+`placement` on the root, where `Drawer` takes it on `DrawerContent`, and a sheet opened from inside
+another is a `SheetNestedRoot`.
 
 ```vue
 <Modal>

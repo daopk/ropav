@@ -26,8 +26,10 @@ arrange inside it. The arrangement is the API, and it is not guessable from the 
   throws during setup rather than degrading. There is no standalone SelectTrigger.
 - Collections arrive as data, not as children. Select takes a required \`items\` array;
   \`item-text-value\` is the string typeahead matches and \`item-key\` is the identity.
-- Overlays take a positional trigger. Modal, Popover, Dropdown, Drawer and AlertDialog make their
-  first child the trigger. There is no trigger slot.
+- Overlays take a positional trigger. Modal, Popover, Dropdown, Drawer, Sheet and AlertDialog make
+  their first child the trigger. There is no trigger slot. Sheet takes \`placement\` on the root,
+  where Drawer takes it on DrawerContent, and a sheet opened from inside another is a
+  SheetNestedRoot.
 - The part holding the state is not always the root. Table takes \`class\` and \`variant\`;
   TableContent owns \`aria-label\`, \`selection-mode\`, \`v-model:selected-keys\` and
   \`v-model:sort-descriptor\`.

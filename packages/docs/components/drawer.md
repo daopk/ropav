@@ -36,6 +36,10 @@ the drawer comes from, `DrawerDialog` is the panel. `DrawerHandle` is the grab b
 </template>
 </Demo>
 
+For a panel that should be swiped by the browser's own scrolling, rest part way at snap points,
+or open another above it, see [Sheet](/components/sheet#sheet-or-drawer). Drawer is unchanged
+beside it.
+
 ## Which edge
 
 `placement` on `DrawerContent` takes `top`, `bottom`, `left` or `right`. Bottom is the phone
