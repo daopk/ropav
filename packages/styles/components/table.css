@@ -559,26 +559,23 @@ tr.rp-table__drop-indicator {
    Replaces the ::after separator when present.
    -------------------------------------------------------------------------- */
 .rp-table__column-resizer {
-  /* Match the ::after separator: absolute, right edge, short vertical line */
+  /* The hit area: the header's full height, and 24px - the WCAG 2.2 target size - centred on the
+   * column's end edge. The half past that edge lies over the next header, which comes later in the
+   * row and would paint over it and take its presses, so it is lifted above it. The line a reader
+   * sees is drawn on `::before`, so the target can be this size without the line being. */
   position: absolute;
-  inset-inline-end: calc(var(--rp-spacing) * 0);
-  top: calc(1 / 2 * 100%);
-  height: calc(var(--rp-spacing) * 4);
-  width: 1px;
-  --rp-translate-y: calc(calc(1 / 2 * 100%) * -1);
-  translate: var(--rp-translate-x) var(--rp-translate-y);
-  border-radius: calc(var(--rp-radius) * 0.5);
-  /* Make it interactive — wider hit area with transparent padding */
-  box-sizing: content-box;
+  inset-block: 0px;
+  inset-inline-end: 0px;
+  z-index: 10;
+  width: calc(var(--rp-spacing) * 6);
   --rp-translate-x: calc(1 / 2 * 100%);
   translate: var(--rp-translate-x) var(--rp-translate-y);
   cursor: col-resize;
   touch-action: none;
-  padding-inline: calc(var(--rp-spacing) * 2);
   /* Reset appearance */
   --rp-border-style: none;
   border-style: none;
-  background-clip: content-box;
+  background-color: transparent;
   --rp-outline-style: none;
   outline-style: none;
 
@@ -587,25 +584,45 @@ tr.rp-table__drop-indicator {
   --table-resizer-bg-resizing: var(--table-resizer-bg-hover);
   --table-resizer-bg-focus-visible: var(--rp-focus);
 
-  background-color: var(--table-resizer-bg);
+  /* The end edge is on the left in RTL, so centring on it is a shift the other way. */
+  &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    --rp-translate-x: calc(1 / 2 * 100% * -1);
+  }
 
-  &[data-hovered="true"],
-  &:hover {
+  /* The line, which at rest matches the `::after` separator it replaces. */
+  &::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    top: calc(1 / 2 * 100%);
+    left: calc(1 / 2 * 100%);
+    height: calc(var(--rp-spacing) * 4);
+    width: 1px;
+    --rp-translate-x: calc(calc(1 / 2 * 100%) * -1);
+    --rp-translate-y: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--rp-translate-x) var(--rp-translate-y);
+    border-radius: calc(var(--rp-radius) * 0.5);
+
+    background-color: var(--table-resizer-bg);
+  }
+
+  &[data-hovered="true"]::before,
+  &:hover::before {
     height: 100%;
     width: calc(var(--rp-spacing) * 0.5);
 
     background-color: var(--table-resizer-bg-hover);
   }
 
-  &[data-resizing="true"] {
+  &[data-resizing="true"]::before {
     height: 100%;
     width: calc(var(--rp-spacing) * 0.5);
 
     background-color: var(--table-resizer-bg-resizing);
   }
 
-  &[data-focus-visible="true"],
-  &:focus-visible {
+  &[data-focus-visible="true"]::before,
+  &:focus-visible::before {
     height: 100%;
     width: calc(var(--rp-spacing) * 0.5);
 

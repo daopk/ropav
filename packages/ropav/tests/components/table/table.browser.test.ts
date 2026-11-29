@@ -384,8 +384,8 @@ describe("Table column resizing (browser)", () => {
 
   /**
    * The handle is translated half-way out of its own column header, so its centre lands exactly on
-   * the boundary where the next header covers it. Every pointer position here is inside the half
-   * that belongs to this column — which is also the half a user can reach in React.
+   * the boundary. The pointer here is inside the half that belongs to this column; the test below
+   * is the one about the other half.
    */
   it("moves the edge under a real pointer drag", async () => {
     const { columns, resizers, unmount } = await renderResizable();
@@ -413,11 +413,45 @@ describe("Table column resizing (browser)", () => {
     await settled(resizers[0]!);
 
     // The hairline separator becomes a full-height accent bar, which is the only affordance
-    // saying the edge can be dragged.
-    expect(getComputedStyle(resizers[0]!).width).toBe("2px");
+    // saying the edge can be dragged. It is drawn on `::before`; the element is the hit area.
+    const line = getComputedStyle(resizers[0]!, "::before");
+
+    expect(line.width).toBe("2px");
+    expect(line.height).toBe(getComputedStyle(resizers[0]!).height);
 
     unmount();
   });
+
+  /*
+   * The handle straddles the edge, so half of it lies over the next header, which comes later in
+   * the row and used to paint over that half and take its presses - the target a pointer could
+   * actually reach was a few pixels wide. It is now 24px across the full height of the header,
+   * and the next header gives way to it on either side of the edge.
+   */
+  it.each(["ltr", "rtl"] as const)(
+    "takes presses across 24px centred on the column's edge (%s)",
+    async (dir) => {
+      const { columns, container, resizers, unmount } = await renderResizable();
+
+      container.dir = dir;
+      await nextTick();
+
+      const column = columns[0]!.getBoundingClientRect();
+      const edge = dir === "ltr" ? column.right : column.left;
+      const handle = resizers[0]!.getBoundingClientRect();
+
+      expect(handle.width).toBe(24);
+      expect(handle.height).toBe(column.height);
+      expect(handle.left + handle.width / 2).toBeCloseTo(edge, 0);
+
+      // Just inside the next header, and near the top, away from the line in the middle.
+      const past = dir === "ltr" ? edge + 10 : edge - 10;
+
+      expect(document.elementFromPoint(past, column.top + 2)).toBe(resizers[0]);
+
+      unmount();
+    },
+  );
 
   it("has no violations as a resizable grid", async () => {
     const { container, unmount } = await renderResizable();
