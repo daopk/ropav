@@ -6,7 +6,7 @@ import { computed } from "vue";
 import { dataAttr } from "../../utils/assertion";
 import { composeSlotClassName } from "../../utils/compose";
 
-import { getSliderIndicatorProps } from "./slider-indicator";
+import { getSliderFilledRange, getSliderIndicatorStyle } from "./slider-indicator";
 import { useSliderContext } from "./slider.context";
 
 const props = defineProps<SliderStepsProps>();
@@ -29,10 +29,17 @@ const decimalPlaces = (value: number) => {
  * does not drift to `0.30000000000000004`, and the count allows for that drift too, so `0.3 / 0.1`
  * does not lose the dot at the end.
  */
+const minimum = computed(() => state.getThumbMinValue(0));
+
+/**
+ * The last thumb's ceiling is the slider's maximum. Reading it touches the thumbs, so it is a
+ * computed of its own: a number that stays the same as they move, so nothing built on it re-runs.
+ */
+const maximum = computed(() => state.getThumbMaxValue(state.values.value.length - 1));
+
 const values = computed(() => {
-  const thumbs = state.values.value;
-  const min = state.getThumbMinValue(0);
-  const max = state.getThumbMaxValue(thumbs.length - 1);
+  const min = minimum.value;
+  const max = maximum.value;
   const step = state.step.value;
   const span = (max - min) / step;
   const count = Math.floor(span + Number.EPSILON * Math.max(1, span) * 4) + 1;
@@ -58,6 +65,24 @@ const values = computed(() => {
     return Math.min(max, precision <= 100 ? Number(raw.toFixed(precision)) : raw);
   });
 });
+
+/**
+ * Each dot's place, built once for the bounds and the step and kept as the thumbs move: dragging
+ * changes only which dots are filled, and up to a thousand of them need no new style each frame.
+ */
+const dots = computed(() =>
+  values.value.map((value) => ({
+    style: getSliderIndicatorStyle(
+      state,
+      value,
+      slider.direction.value,
+      minimum.value === maximum.value,
+    ),
+    value,
+  })),
+);
+
+const filled = computed(() => getSliderFilledRange(state));
 </script>
 
 <template>
@@ -71,11 +96,14 @@ const values = computed(() => {
     data-slot="slider-steps"
   >
     <span
-      v-for="(value, index) in values"
+      v-for="(dot, index) in dots"
       :key="index"
       :class="slots.step()"
+      :data-disabled="dataAttr(state.isDisabled.value)"
+      :data-filled="dataAttr(dot.value >= filled[0] && dot.value <= filled[1])"
       data-slot="slider-step"
-      v-bind="getSliderIndicatorProps(state, value, slider.direction.value)"
+      :data-value="dot.value"
+      :style="dot.style"
     />
   </div>
 </template>

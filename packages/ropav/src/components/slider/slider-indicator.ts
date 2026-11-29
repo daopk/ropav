@@ -25,16 +25,37 @@ export const getSliderIndicatorProps = (
   const values = state.values.value;
   const minValue = state.getThumbMinValue(0);
   const maxValue = state.getThumbMaxValue(values.length - 1);
-  const start = values.length > 1 ? values[0]! : minValue;
-  const end = values[values.length - 1]!;
-  const percent = minValue === maxValue ? 0 : state.getValuePercent(value);
-  const edge =
-    state.orientation.value === "vertical" ? "bottom" : direction === "rtl" ? "right" : "left";
+  const [start, end] = getSliderFilledRange(state);
 
   return {
     "data-disabled": dataAttr(state.isDisabled.value),
     "data-filled": dataAttr(value >= start && value <= end),
     "data-value": value,
-    style: { [edge]: `${percent * 100}%` },
+    style: getSliderIndicatorStyle(state, value, direction, minValue === maxValue),
   };
+};
+
+/** The values the range covers: from the first thumb, or the minimum for a single one, to the last. */
+export const getSliderFilledRange = (state: SliderState): [start: number, end: number] => {
+  const values = state.values.value;
+
+  return [values.length > 1 ? values[0]! : state.getThumbMinValue(0), values[values.length - 1]!];
+};
+
+/**
+ * Where a value sits along the track, from the edge the slider starts at. It reads the slider's
+ * bounds and orientation, never its thumbs, so a caller that keeps it apart from the range is not
+ * rebuilt as the thumbs move. `isFlat` is a range with nowhere to go, which puts every value at 0.
+ */
+export const getSliderIndicatorStyle = (
+  state: SliderState,
+  value: number,
+  direction: "ltr" | "rtl",
+  isFlat: boolean,
+): CSSProperties => {
+  const percent = isFlat ? 0 : state.getValuePercent(value);
+  const edge =
+    state.orientation.value === "vertical" ? "bottom" : direction === "rtl" ? "right" : "left";
+
+  return { [edge]: `${percent * 100}%` };
 };

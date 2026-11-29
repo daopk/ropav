@@ -57,6 +57,7 @@ export { useSheetContext, useSheetOverlayContext } from "./sheet.context";
 
 export type { SheetContext, SheetOverlayContext } from "./sheet.context";
 
+// Named by `SheetOverlayContext`, which is public, so they are public with it.
 export type { SheetStackEntry, SheetSwipeConfig } from "./sheet-stage";
 
 /* -------------------------------------------------------------------------------------------------

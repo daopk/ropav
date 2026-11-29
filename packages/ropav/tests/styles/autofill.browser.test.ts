@@ -26,36 +26,38 @@ type Field = {
   control: string;
   /** Where the autofill rule sits, as the chain of selectors that nest it. */
   owner: string[];
-  /** The element the `data-*` states go on, and the attribute that is its focus. */
+  /**
+   * The element the `data-*` states go on, and the attribute that swaps its fill for its other one:
+   * the focus fill for most, which the search field shows when it is invalid rather than focused.
+   */
   stateHost: string;
-  focus: string;
+  swap: string;
 };
 
 const fields: Field[] = [
   {
     control: ".rp-input",
-    focus: "data-focused",
     html: `<input class="rp-input" />`,
     name: "the input",
     owner: [".rp-input"],
     paint: ".rp-input",
     secondary: { cls: "rp-input--secondary", on: ".rp-input" },
     stateHost: ".rp-input",
+    swap: "data-focused",
   },
   {
     control: ".rp-textarea",
-    focus: "data-focused",
     html: `<textarea class="rp-textarea"></textarea>`,
     name: "the textarea",
     owner: [".rp-textarea"],
     paint: ".rp-textarea",
     secondary: { cls: "rp-textarea--secondary", on: ".rp-textarea" },
     stateHost: ".rp-textarea",
+    swap: "data-focused",
   },
   {
     // The combo box restates the input's focus, so it has a cover of its own to keep in step.
     control: ".rp-input",
-    focus: "data-focus",
     html: `<div class="rp-combo-box"><input class="rp-input" data-slot="input" /></div>`,
     name: "the combo box's input",
     // CSSOM hands a nested rule back with its `&`.
@@ -63,36 +65,37 @@ const fields: Field[] = [
     paint: ".rp-input",
     secondary: { cls: "rp-input--secondary", on: ".rp-input" },
     stateHost: ".rp-input",
+    swap: "data-focus",
   },
   {
     control: ".rp-input-group__input",
-    focus: "data-focus-within",
     html: `<div class="rp-input-group"><span data-slot="input-group-prefix"></span><input class="rp-input-group__input" data-slot="input-group-input" /></div>`,
     name: "the input group",
     owner: [".rp-input-group__input"],
     paint: ".rp-input-group",
     secondary: { cls: "rp-input-group--secondary", on: ".rp-input-group" },
     stateHost: ".rp-input-group",
+    swap: "data-focus-within",
   },
   {
     control: ".rp-search-field__input",
-    focus: "data-invalid",
     html: `<div class="rp-search-field"><div class="rp-search-field__group"><input class="rp-search-field__input" data-slot="search-field-input" /></div></div>`,
     name: "the search field",
     owner: [".rp-search-field__input"],
     paint: ".rp-search-field__group",
     secondary: { cls: "rp-search-field--secondary", on: ".rp-search-field" },
     stateHost: ".rp-search-field__group",
+    swap: "data-invalid",
   },
   {
     control: ".rp-number-field__input",
-    focus: "data-focus-within",
     html: `<div class="rp-number-field__group"><input class="rp-number-field__input" data-slot="number-field-input" /></div>`,
     name: "the number field",
     owner: [".rp-number-field__input"],
     paint: ".rp-number-field__group",
     secondary: { cls: "rp-number-field--secondary", on: ".rp-number-field__group" },
     stateHost: ".rp-number-field__group",
+    swap: "data-focus-within",
   },
 ];
 
@@ -174,7 +177,7 @@ describe.each(fields)("$name", (field) => {
   const states = [
     { attr: null, label: "at rest" },
     { attr: "data-hovered", label: "hovered" },
-    { attr: field.focus, label: "focused" },
+    { attr: field.swap, label: "in its other fill" },
   ];
 
   describe.each([false, true])("secondary: %s", (secondary) => {

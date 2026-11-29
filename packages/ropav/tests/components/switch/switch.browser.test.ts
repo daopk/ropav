@@ -102,8 +102,9 @@ describe("Switch (browser)", () => {
   });
 
   it("mirrors the thumb's travel in a right-to-left layout at every size", async () => {
-    // The thumb is offset by `inset-inline-start`, which follows the direction, so an RTL switch
-    // starts against the right edge and ends against the left, the same inset from each.
+    // An RTL switch starts against the right edge and ends against the left, the same inset from
+    // each. This holds the mirroring, whatever logical property offsets the thumb; a physical
+    // `left` would break it. That the thumb slides smoothly is the next case's to hold.
     for (const size of ["xs", "sm", "md", "lg"] as const) {
       const ends = [];
 

@@ -448,7 +448,8 @@ const dimStyle = computed<CSSProperties>(() => {
     animationDirection: isExiting.value ? "reverse" : "normal",
     animationDuration: "300ms",
     animationFillMode: "both",
-    animationName: "rp-sheet-backdrop",
+    // Gated on motion like every other animation: under reduced motion the name is invalid.
+    animationName: "var(--rp-motion) rp-sheet-backdrop",
     animationTimingFunction: "linear",
   };
 });

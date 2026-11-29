@@ -34,7 +34,8 @@ arrange inside it. The arrangement is the API, and it is not guessable from the 
   TableContent owns \`aria-label\`, \`selection-mode\`, \`v-model:selected-keys\` and
   \`v-model:sort-descriptor\`.
 - An indicator belongs to its item. TabsIndicator goes inside each TabsTab, ListBoxItemIndicator
-  inside ListBoxItem, MenuItemIndicator inside MenuItem.
+  inside ListBoxItem, MenuItemIndicator inside MenuItem. A slider's SliderSteps goes inside
+  SliderTrack, while SliderMarks and each SliderMark go after the track, as children of Slider.
 - Menu parts are shared. There is no DropdownItem — compose MenuItem inside DropdownMenu.
 - Menu is the open list and needs its own Surface; Dropdown is that menu in a popover.
 - Every collection item needs an \`id\`, and a \`text-value\` when its content is not plain text.
