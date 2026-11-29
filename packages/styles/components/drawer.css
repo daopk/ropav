@@ -81,6 +81,19 @@
     will-change: opacity;
   }
 
+  /* A `backdrop-filter` across the whole viewport costs a mid-range phone's GPU enough that the
+   * fade drops its frames. On a touch screen the blur stands down while the backdrop is entering
+   * or exiting, so the dim moves on its own. The fade here is a transition that only starts once
+   * `data-entering` clears, so this spares the close in full and the open only its first frame.
+   * Here rather than on the blur modifier, so it also holds a filter a caller set. */
+  @media (hover: none) and (pointer: coarse) {
+    &[data-entering="true"],
+    &[data-exiting="true"] {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition: var(--rp-motion) none;
   }
@@ -345,6 +358,9 @@
 .rp-drawer__footer {
   display: flex;
   flex-direction: row;
+  /* Actions that do not fit on one line move to the next, rather than being squeezed or run out
+   * past the drawer's edge. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: calc(var(--rp-spacing) * 2);

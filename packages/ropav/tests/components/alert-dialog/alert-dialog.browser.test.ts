@@ -1,7 +1,7 @@
 import { PALETTE_CONTRAST_DEBT, expectNoA11yViolations } from "@ropav/testing/helpers/a11y";
 import { renderVapor } from "@ropav/testing/helpers/vue";
 import { afterEach, describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { nextTick } from "vue";
 
 import { finishAnimations, startSlowMotion, stopSlowMotion } from "../../harness/slow-motion";
@@ -349,5 +349,48 @@ describe("AlertDialog (browser)", () => {
       await close(result, backdrop);
       result.unmount();
     });
+  });
+});
+
+/*
+ * The same rule as the modal's: on a touch screen the blur waits for the backdrop to fade in.
+ * Touch emulation is what flips `(hover: none) and (pointer: coarse)` in this browser.
+ */
+describe("the blurred backdrop on a touch screen", () => {
+  const touch = (enabled: boolean) =>
+    cdp().send(
+      "Emulation.setTouchEmulationEnabled",
+      enabled ? { enabled, maxTouchPoints: 5 } : { enabled },
+    );
+
+  afterEach(async () => {
+    // Set on the page, which outlives this file.
+    await touch(false);
+  });
+
+  it("holds the blur back until the backdrop has faded in", async () => {
+    await touch(true);
+
+    const result = render({ variant: "blur" });
+
+    startSlowMotion();
+    await userEvent.click(triggerOf(result));
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
+    const backdrop = slot("alert-dialog-backdrop")!;
+
+    expect(backdrop).toHaveAttribute("data-entering", "true");
+    expect(getComputedStyle(backdrop).backdropFilter).toBe("none");
+
+    finishAnimations(backdrop);
+    await expect.poll(() => backdrop.getAttribute("data-entering")).toBeNull();
+
+    expect(getComputedStyle(backdrop).backdropFilter).toContain("blur(");
+
+    stopSlowMotion();
+    finishAnimations(slot("alert-dialog-container")!);
+    await close(result, backdrop);
   });
 });

@@ -1,7 +1,7 @@
 import { PALETTE_CONTRAST_DEBT, expectNoA11yViolations } from "@ropav/testing/helpers/a11y";
 import { renderVapor } from "@ropav/testing/helpers/vue";
 import { afterEach, describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { nextTick } from "vue";
 
 import { finishAnimations, startSlowMotion, stopSlowMotion } from "../../harness/slow-motion";
@@ -346,5 +346,46 @@ describe("Drawer (browser)", () => {
       await close(backdrop);
       result.unmount();
     });
+  });
+});
+
+/*
+ * On a touch screen the blur stands down while the backdrop moves. The drawer's fade is a
+ * transition that starts once `data-entering` clears, so the close is where that shows: the whole
+ * fade out runs without the blur. Touch emulation is what flips `(hover: none) and
+ * (pointer: coarse)` in this browser.
+ */
+describe("the blurred backdrop on a touch screen", () => {
+  const touch = (enabled: boolean) =>
+    cdp().send(
+      "Emulation.setTouchEmulationEnabled",
+      enabled ? { enabled, maxTouchPoints: 5 } : { enabled },
+    );
+
+  afterEach(async () => {
+    // Set on the page, which outlives this file.
+    await touch(false);
+  });
+
+  it("drops the blur while the backdrop fades out", async () => {
+    await touch(true);
+
+    const result = render({ variant: "blur" });
+    const backdrop = await open(result);
+
+    expect(getComputedStyle(backdrop).backdropFilter).toContain("blur(");
+
+    startSlowMotion();
+    await userEvent.keyboard("{Escape}");
+    await nextTick();
+
+    expect(backdrop).toHaveAttribute("data-exiting", "true");
+    expect(getComputedStyle(backdrop).backdropFilter).toBe("none");
+
+    stopSlowMotion();
+    finishAnimations(backdrop);
+    finishAnimations(slot("drawer-content")!);
+    finishAnimations(slot("drawer-dialog")!);
+    await settled(backdrop);
   });
 });

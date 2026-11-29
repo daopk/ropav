@@ -1,6 +1,6 @@
 import { renderVapor } from "@ropav/testing/helpers/vue";
 import { afterEach, describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { nextTick } from "vue";
 
 import { finishAnimations, startSlowMotion, stopSlowMotion } from "../../harness/slow-motion";
@@ -302,5 +302,89 @@ describe("Modal (browser)", () => {
       await close(backdrop);
       result.unmount();
     });
+  });
+});
+
+/*
+ * A touch screen's GPU is the one a full-viewport blur stalls, so there the blur waits for the
+ * backdrop to settle. Touch emulation is what flips `(hover: none) and (pointer: coarse)` in this
+ * browser; the media emulation has no such feature to set.
+ */
+describe("the blurred backdrop on a touch screen", () => {
+  const touch = (enabled: boolean) =>
+    cdp().send(
+      "Emulation.setTouchEmulationEnabled",
+      enabled ? { enabled, maxTouchPoints: 5 } : { enabled },
+    );
+
+  afterEach(async () => {
+    // Set on the page, which outlives this file.
+    await touch(false);
+  });
+
+  const entering = async (result: RenderResult) => {
+    startSlowMotion();
+
+    await userEvent.click(triggerOf(result));
+    await nextTick();
+    await nextTick();
+    await nextTick();
+
+    const backdrop = slot("modal-backdrop")!;
+
+    expect(backdrop).toHaveAttribute("data-entering", "true");
+
+    return backdrop;
+  };
+
+  it("holds the blur back until the backdrop has faded in", async () => {
+    await touch(true);
+    expect(matchMedia("(hover: none) and (pointer: coarse)").matches).toBe(true);
+
+    const result = render({ variant: "blur" });
+    const backdrop = await entering(result);
+
+    expect(getComputedStyle(backdrop).backdropFilter).toBe("none");
+
+    finishAnimations(backdrop);
+    await expect.poll(() => backdrop.getAttribute("data-entering")).toBeNull();
+
+    expect(getComputedStyle(backdrop).backdropFilter).toContain("blur(");
+
+    stopSlowMotion();
+    await close(backdrop);
+  });
+
+  it("blurs from the first frame under a mouse", async () => {
+    const result = render({ variant: "blur" });
+    const backdrop = await entering(result);
+
+    expect(getComputedStyle(backdrop).backdropFilter).toContain("blur(");
+
+    finishAnimations(backdrop);
+    stopSlowMotion();
+    await close(backdrop);
+  });
+});
+
+describe("the footer", () => {
+  it("moves actions that do not fit to a second line", async () => {
+    const result = render({ withCloseWrapper: true, withInsideButton: true });
+    const backdrop = await open(result);
+    const footer = slot("modal-footer")!;
+
+    // Narrower than the three actions side by side.
+    footer.style.width = "160px";
+
+    const box = footer.getBoundingClientRect();
+    const actions = [...footer.children].map((child) => child.getBoundingClientRect());
+
+    for (const action of actions) {
+      expect(action.left).toBeGreaterThanOrEqual(box.left - 0.5);
+      expect(action.right).toBeLessThanOrEqual(box.right + 0.5);
+    }
+    expect(new Set(actions.map((action) => Math.round(action.top))).size).toBeGreaterThan(1);
+
+    await close(backdrop);
   });
 });

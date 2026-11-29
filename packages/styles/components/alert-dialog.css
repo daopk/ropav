@@ -92,6 +92,18 @@
   &[data-entering="true"] {
     will-change: opacity;
   }
+
+  /* A `backdrop-filter` across the whole viewport costs a mid-range phone's GPU enough that the
+   * opening fade drops its frames and the dialog simply appears. On a touch screen the blur waits
+   * for the backdrop to settle: the dim fades in on its own, and the blur lands once nothing else
+   * is moving. Here rather than on the blur modifier, so it also holds a filter a caller set. */
+  @media (hover: none) and (pointer: coarse) {
+    &[data-entering="true"],
+    &[data-exiting="true"] {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
 }
 
 /**
@@ -387,6 +399,9 @@
 .rp-alert-dialog__footer {
   display: flex;
   flex-direction: row;
+  /* Actions that do not fit on one line move to the next, rather than being squeezed or run out
+   * past the dialog's edge. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: calc(var(--rp-spacing) * 2);
