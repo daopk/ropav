@@ -97,6 +97,14 @@
   }
 }
 
+/* Only the bottom sheet of a stack dims the page: one opened from it sits over a page already
+ * dimmed, and a second layer would darken it twice. */
+.rp-sheet__backdrop:not([data-stack-index="0"]) {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 @keyframes rp-sheet-backdrop {
   from {
     opacity: 0;
@@ -208,6 +216,20 @@
 .rp-sheet__content--right {
   border-top-left-radius: var(--sheet-radius);
   border-bottom-left-radius: var(--sheet-radius);
+}
+
+/* A sheet with another open above it steps back into the screen as that one comes in, on the
+ * other's view timeline (set inline). Given a 3D context only then: a promoted layer rounds its
+ * bounds to whole pixels in Chromium, which can keep a sheet from ever reading as fully shown. */
+.rp-sheet__content[data-has-descendants="true"] {
+  transform: perspective(1000px);
+  will-change: transform;
+}
+
+@keyframes rp-sheet-scale-back {
+  to {
+    transform: translateZ(-120px);
+  }
 }
 
 /* Detached: held off every edge, and rounded all round. */

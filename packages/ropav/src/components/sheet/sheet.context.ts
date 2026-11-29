@@ -1,5 +1,5 @@
 import type { OverlayTriggerState } from "../../composables/use-overlay-trigger-state";
-import type { SheetSwipeConfig } from "./sheet-stage";
+import type { SheetStackEntry, SheetSwipeConfig } from "./sheet-stage";
 import type { SheetPlacement, SheetSnapPoint } from "./sheet.types";
 import type { sheetVariants } from "@ropav/styles";
 import type { ComputedRef } from "vue";
@@ -47,6 +47,8 @@ export interface SheetOverlayContext {
   swipe: ComputedRef<SheetSwipeConfig>;
   /** This sheet's place in the stack of open sheets, which names its view timeline. */
   stackIndex: ComputedRef<number>;
+  /** The sheets open above this one, oldest first. */
+  descendants: ComputedRef<SheetStackEntry[]>;
   /** Escape, bound on the panel so a key pressed inside the dialog reaches it. */
   onKeydown: (event: KeyboardEvent) => void;
   close: () => void;

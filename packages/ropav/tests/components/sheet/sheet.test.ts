@@ -2,6 +2,8 @@ import { renderVapor } from "@ropav/testing/helpers/vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
+import { SheetNestedRoot } from "@/components/sheet";
+
 import SheetFixture from "./fixtures.vue";
 
 const mounted: { unmount: () => void }[] = [];
@@ -163,5 +165,10 @@ describe("Sheet", () => {
     await settle();
 
     expect(slot("sheet-dialog")).toBeNull();
+  });
+  it("refuses to render a nested root outside another sheet", () => {
+    expect(() => renderVapor(SheetNestedRoot)).toThrow(
+      "`SheetNestedRoot` must be placed inside another sheet.",
+    );
   });
 });

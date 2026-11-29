@@ -247,6 +247,9 @@ const stackIndex = computed(() =>
   ),
 );
 
+/** The sheets open above this one, which it steps back behind as each comes in. */
+const descendants = computed(() => sheetStack.value.slice(stackIndex.value + 1));
+
 watch(
   overlayElement,
   (overlay, _previous, onCleanup) => {
@@ -389,6 +392,7 @@ provideSheetContext({ ...context, slots });
 
 provideSheetOverlayContext({
   close: state.close,
+  descendants,
   isEntering,
   isExiting,
   isExpanded: computed(() => isExpanded.value),

@@ -8,6 +8,7 @@ import SheetFooter from "./sheet-footer.vue";
 import SheetHandle from "./sheet-handle.vue";
 import SheetHeader from "./sheet-header.vue";
 import SheetHeading from "./sheet-heading.vue";
+import SheetNestedRoot from "./sheet-nested-root.vue";
 import SheetRoot from "./sheet-root.vue";
 import SheetTrigger from "./sheet-trigger.vue";
 
@@ -25,6 +26,7 @@ export {
   SheetHandle,
   SheetHeader,
   SheetHeading,
+  SheetNestedRoot,
   SheetRoot as Sheet,
   SheetTrigger,
 };
@@ -43,6 +45,7 @@ export type {
   SheetPlacement,
   SheetSnapPoint,
   SheetRootEmits as SheetEmits,
+  SheetRootProps as SheetNestedRootProps,
   SheetRootProps as SheetProps,
   SheetTriggerProps,
 } from "./sheet.types";
@@ -54,7 +57,7 @@ export { useSheetContext, useSheetOverlayContext } from "./sheet.context";
 
 export type { SheetContext, SheetOverlayContext } from "./sheet.context";
 
-export type { SheetSwipeConfig } from "./sheet-stage";
+export type { SheetStackEntry, SheetSwipeConfig } from "./sheet-stage";
 
 /* -------------------------------------------------------------------------------------------------
  * Variants

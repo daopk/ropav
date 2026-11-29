@@ -7,7 +7,13 @@ import { computed, onScopeDispose, shallowRef, watch } from "vue";
 import { dataAttr } from "../../utils/assertion";
 import { OverlayDismissButton } from "../overlay";
 
-import { POSITION_ALIGNMENT, snapPointLength, viewportPadding } from "./sheet-stage";
+import {
+  POSITION_ALIGNMENT,
+  snapPointLength,
+  supportsViewTimeline,
+  timelineName,
+  viewportPadding,
+} from "./sheet-stage";
 import { useSheetContext, useSheetOverlayContext } from "./sheet.context";
 
 const props = defineProps<SheetContentProps>();
@@ -205,13 +211,42 @@ const stageStyle = computed<CSSProperties>(() => {
  */
 const direction = shallowRef<"ltr" | "rtl">("ltr");
 
+const descendants = computed(() => overlay?.descendants.value ?? []);
+
+const hasDescendants = computed(() => descendants.value.length > 0);
+
+/**
+ * Steps the sheet back into the screen behind each sheet opened above it: one animation per sheet
+ * above, each on that sheet's own view timeline, so this one recedes as that one comes in and
+ * returns as it is swiped away. They accumulate, so a sheet two below steps back twice. Gated on
+ * motion like every other animation here: under reduced motion the name is invalid, and none runs.
+ */
+const stackStyle = computed<CSSProperties>(() => {
+  if (!overlay || !supportsViewTimeline || !hasDescendants.value) return {};
+
+  const index = overlay.stackIndex.value;
+  const list = (value: (entry: (typeof descendants.value)[number], at: number) => string) =>
+    descendants.value.map((entry, at) => value(entry, at)).join(", ");
+
+  return {
+    animationComposition: list(() => "accumulate"),
+    animationDirection: list((entry) => entry.direction),
+    animationFillMode: list(() => "both"),
+    animationIterationCount: list((entry) => String(entry.iterations)),
+    animationName: `var(--rp-motion) ${list(() => "rp-sheet-scale-back")}`,
+    animationRange: list((entry) => entry.range),
+    animationTimeline: list((_, at) => timelineName(index + 1 + at)),
+    animationTimingFunction: list(() => "linear"),
+  } as CSSProperties;
+});
+
 /**
  * Room to overscroll past the edge the sheet rests on, as padding outside its box and a negative
  * margin to take it back: pulled past its full size, the sheet keeps moving and snaps back rather
  * than stopping dead. Not for a detached sheet, which has a gap to show.
  */
 const contentStyle = computed<CSSProperties>(() => {
-  const style: CSSProperties = { direction: direction.value };
+  const style: CSSProperties = { direction: direction.value, ...stackStyle.value };
 
   if (isDetached.value) return style;
 
@@ -360,6 +395,7 @@ const onKeydown = (event: KeyboardEvent) => overlay?.onKeydown(event);
         :data-entering="dataAttr(overlay?.isEntering.value)"
         :data-exiting="dataAttr(overlay?.isExiting.value)"
         :data-expanded="dataAttr(overlay?.isExpanded.value)"
+        :data-has-descendants="dataAttr(hasDescendants)"
         :data-placement="placement"
         data-slot="sheet-content"
         :data-snap-points="dataAttr(hasSnapPoints)"

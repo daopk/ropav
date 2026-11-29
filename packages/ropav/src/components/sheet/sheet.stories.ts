@@ -26,6 +26,7 @@ import SheetFooter from "./sheet-footer.vue";
 import SheetHandle from "./sheet-handle.vue";
 import SheetHeader from "./sheet-header.vue";
 import SheetHeading from "./sheet-heading.vue";
+import SheetNestedRoot from "./sheet-nested-root.vue";
 import SheetRoot from "./sheet-root.vue";
 
 // Registered under flat names: a story template is compiled at runtime with no binding metadata, so
@@ -52,6 +53,7 @@ const components = {
   SheetHandle,
   SheetHeader,
   SheetHeading,
+  SheetNestedRoot,
   TextField,
 };
 
@@ -303,6 +305,60 @@ export const SnapPointsNonDismissable: Story = {
                 <p v-for="row in rows" :key="row" class="py-2 text-sm">Track {{ row }}</p>
               </SheetBody>
               <SheetFooter><SheetClose><Button>Done</Button></SheetClose></SheetFooter>
+            </SheetDialog>
+          </SheetContent>
+        </SheetBackdrop>
+      </Sheet>
+    `,
+  }),
+};
+
+/**
+ * `SheetNestedRoot` opens a sheet from inside another. The one below steps back into the screen as
+ * the new one comes in, and forward again as it is swiped away; only the bottom sheet dims the page.
+ * Escape and a press outside close the top sheet alone, and focus goes back inside the one below.
+ */
+export const Nested: Story = {
+  render: () => ({
+    components,
+    template: `
+      <Sheet>
+        <Button variant="secondary">Open sheet</Button>
+        <SheetBackdrop>
+          <SheetContent>
+            <SheetDialog class="h-[480px]">
+              <SheetHandle />
+              <SheetHeader><SheetHeading>Settings</SheetHeading></SheetHeader>
+              <SheetBody>
+                <p class="mb-4 text-sm">Open another sheet from here: this one steps back behind it.</p>
+                <SheetNestedRoot>
+                  <Button variant="secondary">Open nested sheet</Button>
+                  <SheetBackdrop>
+                    <SheetContent>
+                      <SheetDialog class="h-[380px]">
+                        <SheetHandle />
+                        <SheetHeader><SheetHeading>Notifications</SheetHeading></SheetHeader>
+                        <SheetBody>
+                          <p class="mb-4 text-sm">Swipe this one down to go back, or go one further.</p>
+                          <SheetNestedRoot>
+                            <Button variant="secondary">Open a third</Button>
+                            <SheetBackdrop>
+                              <SheetContent>
+                                <SheetDialog class="h-[280px]">
+                                  <SheetHandle />
+                                  <SheetHeader><SheetHeading>Quiet hours</SheetHeading></SheetHeader>
+                                  <SheetBody><p class="text-sm">Both sheets below have stepped back.</p></SheetBody>
+                                  <SheetFooter><SheetClose><Button>Done</Button></SheetClose></SheetFooter>
+                                </SheetDialog>
+                              </SheetContent>
+                            </SheetBackdrop>
+                          </SheetNestedRoot>
+                        </SheetBody>
+                      </SheetDialog>
+                    </SheetContent>
+                  </SheetBackdrop>
+                </SheetNestedRoot>
+              </SheetBody>
             </SheetDialog>
           </SheetContent>
         </SheetBackdrop>
