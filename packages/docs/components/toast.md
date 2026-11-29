@@ -39,7 +39,10 @@ independent.
 An `actionProps` with a `label` adds one button. It sits beside the text, and on a screen narrower
 than `sm` it moves under it, in line with the title and only as wide as its label. The toast is a
 grid, so that move is the stylesheet's, and a toast composed by hand gets it too when its
-`ToastActionButton` is a direct child of `Toast`.
+`ToastActionButton` is a direct child of `Toast`. The grid has places for the indicator, the
+content and the action only. Anything else placed directly in `Toast` takes the next free cell: a
+row of its own under the indicator, which widens the indicator's column and pushes the text over.
+Put extra content inside `ToastContent`, or give it a `grid-column` of its own.
 
 `toast.update` replaces a message where it stands, keeping the toast's key and its place in the
 stack, which is how `toast.promise` settles a loading toast into its outcome rather than swapping

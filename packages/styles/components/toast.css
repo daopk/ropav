@@ -96,7 +96,9 @@
    * A grid rather than a wrapping row: the indicator, then the content, then the action. Below
    * `sm` the action drops into the content's column on a row of its own, lined up with the title
    * and only as wide as its label — the layout the default content used to get by rendering the
-   * action twice and picking one with a media query in script.
+   * action twice and picking one with a media query in script. From `sm` the action's column is one
+   * it makes by being placed there, not one declared, so a toast without an action has no empty
+   * column and no gap before it.
    */
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -105,7 +107,6 @@
   column-gap: calc(var(--rp-spacing) * 1.5);
   row-gap: calc(var(--rp-spacing) * 2);
   @media (width >= 40rem) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
     row-gap: 0;
   }
   background-color: var(--rp-surface);
@@ -350,9 +351,6 @@
  */
 .rp-toast:not(:has(> .rp-toast__indicator)) {
   grid-template-columns: minmax(0, 1fr);
-  @media (width >= 40rem) {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
 
   .rp-toast__content {
     grid-column-start: 1;

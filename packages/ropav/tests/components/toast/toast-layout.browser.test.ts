@@ -111,6 +111,30 @@ describe("Toast layout (browser)", () => {
       expect(action.width).toBeLessThan(content.width / 2);
     });
 
+    it.each([
+      ["with an indicator", {}],
+      ["without one", { indicator: null }],
+    ])("gives the text the whole width on a wide screen with no action, %s", async (_, content) => {
+      await page.viewport(1024, initial.height);
+
+      const queue = new ToastQueue();
+
+      render({ queue, width: 360 });
+      queue.add({ description: "The file was moved to the bin", title: "Deleted", ...content });
+      await waitForToasts(1);
+      await settled(region()!);
+
+      const toast = toasts()[0]!;
+      const text = toast.querySelector<HTMLElement>('[data-slot="toast-content"]')!;
+      const padding = Number.parseFloat(getComputedStyle(toast).paddingInlineEnd);
+
+      // No column left for an action that is not there, and no gap before it.
+      expect(toast.getBoundingClientRect().right - text.getBoundingClientRect().right).toBeCloseTo(
+        padding,
+        0,
+      );
+    });
+
     it("lines up with the text when there is no indicator", async () => {
       const narrow = await showWithAction(375, { indicator: null });
 
