@@ -3,7 +3,6 @@ import type { QueuedToast } from "./toast.types";
 
 import { computed, shallowRef, watch } from "vue";
 
-import { useMediaQuery } from "../../composables/use-media-query";
 import SpinnerRoot from "../spinner/spinner-root.vue";
 
 import ToastActionButton from "./toast-action-button.vue";
@@ -18,12 +17,6 @@ import ToastTitle from "./toast-title.vue";
 const props = defineProps<{ toast: QueuedToast }>();
 
 const content = computed(() => props.toast.content ?? {});
-
-/**
- * Below this the action button moves *inside* the content column instead of sitting beside it,
- * because there is no room for a row.
- */
-const isMobile = useMediaQuery("(max-width: 768px)");
 
 /**
  * Which of the three indicators is showing. Tracked here rather than inside the indicator because
@@ -49,7 +42,12 @@ const action = computed(() => {
   return value?.label == null ? undefined : value;
 });
 
-/** Handlers cannot travel through `v-bind`, so the press is bound separately from the props. */
+/**
+ * Handlers cannot travel through `v-bind`, so the press is bound separately from the props.
+ *
+ * There is one action, rendered after the content. The stylesheet's grid places it: beside the
+ * text, or under it on a narrow screen.
+ */
 const actionProps = computed(() => {
   if (!action.value) return undefined;
 
@@ -85,11 +83,8 @@ const actionProps = computed(() => {
       <ToastDescription v-if="Boolean(content.description)">
         <ToastRenderable :value="content.description" />
       </ToastDescription>
-      <ToastActionButton v-if="isMobile && action" v-bind="actionProps" @click="action.onPress?.()">
-        <ToastRenderable :value="action.label" />
-      </ToastActionButton>
     </ToastContent>
-    <ToastActionButton v-if="!isMobile && action" v-bind="actionProps" @click="action.onPress?.()">
+    <ToastActionButton v-if="action" v-bind="actionProps" @click="action.onPress?.()">
       <ToastRenderable :value="action.label" />
     </ToastActionButton>
     <ToastCloseButton />

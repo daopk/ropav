@@ -43,11 +43,11 @@ const stubResizeObserver = () => {
   vi.stubGlobal("ResizeObserver", StubObserver);
 };
 
-/** jsdom reports `scrollHeight` as `0` for everything. */
+/** jsdom reports `offsetHeight` as `0` for everything. */
 const elementOfHeight = (height: number): HTMLElement => {
   const element = document.createElement("div");
 
-  Object.defineProperty(element, "scrollHeight", {
+  Object.defineProperty(element, "offsetHeight", {
     configurable: true,
     get: () => height,
   });
@@ -56,7 +56,7 @@ const elementOfHeight = (height: number): HTMLElement => {
 };
 
 const setHeight = (element: HTMLElement, height: number) => {
-  Object.defineProperty(element, "scrollHeight", {
+  Object.defineProperty(element, "offsetHeight", {
     configurable: true,
     get: () => height,
   });
@@ -87,7 +87,7 @@ describe("useMeasuredHeight", () => {
     stop();
   });
 
-  it("reports the element's scrollHeight", async () => {
+  it("reports the element's offsetHeight", async () => {
     stubResizeObserver();
 
     const element = elementOfHeight(64);
@@ -183,7 +183,7 @@ describe("useMeasuredHeight", () => {
     const element = elementOfHeight(64);
     const seen: string[] = [];
 
-    Object.defineProperty(element, "scrollHeight", {
+    Object.defineProperty(element, "offsetHeight", {
       configurable: true,
       get: () => {
         seen.push(element.style.height);

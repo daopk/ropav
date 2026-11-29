@@ -91,11 +91,23 @@
     opacity var(--toast-opacity-duration) var(--rp-ease-out-fluid);
 
   pointer-events: auto;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: calc(var(--rp-spacing) * 1.5);
+
+  /*
+   * A grid rather than a wrapping row: the indicator, then the content, then the action. Below
+   * `sm` the action drops into the content's column on a row of its own, lined up with the title
+   * and only as wide as its label — the layout the default content used to get by rendering the
+   * action twice and picking one with a media query in script.
+   */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  justify-content: start;
+  column-gap: calc(var(--rp-spacing) * 1.5);
+  row-gap: calc(var(--rp-spacing) * 2);
+  @media (width >= 40rem) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
   background-color: var(--rp-surface);
   padding-inline: calc(var(--rp-spacing) * 4);
   padding-block: calc(var(--rp-spacing) * 3);
@@ -190,7 +202,7 @@
 
 .rp-toast[data-hidden="true"] {
   pointer-events: none;
-  display: flex;
+  display: grid;
   opacity: 0%;
 }
 
@@ -201,11 +213,13 @@
   outline-color: var(--rp-focus);
 }
 
-/* Toast content */
+/* Toast content - centred on the indicator's row, so a one-line title lines up with the icon. */
 .rp-toast__content {
+  grid-column-start: 2;
+  grid-row-start: 1;
   display: flex;
-  height: 100%;
-  flex-grow: 1;
+  /* Lets the text wrap inside its track instead of widening it. */
+  min-width: 0px;
   flex-direction: column;
   align-items: flex-start;
   align-self: center;
@@ -213,6 +227,8 @@
 
 /* Toast indicator */
 .rp-toast__indicator {
+  grid-column-start: 1;
+  grid-row-start: 1;
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -316,11 +332,37 @@
   opacity: 100%;
 }
 
-/* Toast action button */
+/* Toast action button - under the content and as wide as its label, or beside it from `sm`. */
 .rp-toast__action {
-  margin-top: calc(var(--rp-spacing) * 2);
+  grid-column-start: 2;
+  grid-row-start: 2;
+  justify-self: start;
   @media (width >= 40rem) {
-    margin-top: 0px;
+    grid-column-start: 3;
+    grid-row-start: 1;
+  }
+}
+
+/*
+ * Without an indicator the first track would still be there, and so would the gap after it. Only
+ * an indicator that is the toast's own child counts: one nested inside a custom composition does
+ * not take the first column.
+ */
+.rp-toast:not(:has(> .rp-toast__indicator)) {
+  grid-template-columns: minmax(0, 1fr);
+  @media (width >= 40rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .rp-toast__content {
+    grid-column-start: 1;
+  }
+
+  .rp-toast__action {
+    grid-column-start: 1;
+    @media (width >= 40rem) {
+      grid-column-start: 2;
+    }
   }
 }
 
@@ -351,4 +393,62 @@
 
 .rp-toast--danger .rp-toast__indicator {
   color: var(--rp-danger-soft-foreground);
+}
+
+/*
+ * iOS Safari paints an opaque plate behind its floating toolbar when a wide fixed box sits on the
+ * bottom edge, and the region is `calc(100vw - 2rem)` wide below `sm`. So on iOS a bottom region
+ * collapses to an anchor with no width, and each toast takes the width the region used to give it.
+ * The doubled class outranks the `sm` min-width above.
+ *
+ * The centred toast is pulled back by half its width with `translate`, which leaves the stack's own
+ * `transform` alone and has to flip in RTL, where `inline-start` pins its right edge instead. The
+ * region keeps its offsets, so an app that moves the stack clear of the safe area still does. With
+ * no box left to draw a ring around, the region's focus ring moves to the frontmost toast.
+ */
+@supports (-webkit-touch-callout: none) {
+  .rp-toast-region.rp-toast-region--bottom,
+  .rp-toast-region.rp-toast-region--bottom-start,
+  .rp-toast-region.rp-toast-region--bottom-end {
+    width: 0px;
+    min-width: 0px;
+  }
+
+  .rp-toast-region--bottom .rp-toast,
+  .rp-toast-region--bottom-start .rp-toast,
+  .rp-toast-region--bottom-end .rp-toast {
+    width: min(var(--toast-width), calc(100vw - 2rem));
+  }
+
+  .rp-toast-region--bottom .rp-toast {
+    inset-inline-end: auto;
+    translate: -50%;
+
+    &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+      translate: 50%;
+    }
+  }
+
+  .rp-toast-region--bottom-start .rp-toast {
+    inset-inline-end: auto;
+  }
+
+  .rp-toast-region--bottom-end .rp-toast {
+    inset-inline-start: auto;
+  }
+
+  .rp-toast-region--bottom:focus-visible,
+  .rp-toast-region--bottom-start:focus-visible,
+  .rp-toast-region--bottom-end:focus-visible {
+    outline-style: none;
+  }
+
+  .rp-toast-region--bottom:focus-visible .rp-toast[data-frontmost="true"],
+  .rp-toast-region--bottom-start:focus-visible .rp-toast[data-frontmost="true"],
+  .rp-toast-region--bottom-end:focus-visible .rp-toast[data-frontmost="true"] {
+    outline-style: var(--rp-outline-style);
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--rp-focus);
+  }
 }

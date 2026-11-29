@@ -3,16 +3,22 @@ import type { ComputedRef, MaybeRefOrGetter } from "vue";
 import { computed, onScopeDispose, shallowRef, toValue, watch } from "vue";
 
 export interface UseMeasuredHeightReturn {
-  /** The element's `scrollHeight`, or `undefined` until there is an element to measure. */
+  /** The element's natural `offsetHeight`, or `undefined` until there is an element to measure. */
   height: ComputedRef<number | undefined>;
 }
 
 /**
  * An element's rendered height.
  *
- * `scrollHeight` rather than a `ResizeObserver` entry's box, because the caller needs the height
- * the content *wants*: a toast that is not frontmost is clipped to the front one's height, so its
- * own border box has already been overwritten by the very number this feeds.
+ * Read off the box with its height set back to `auto`, rather than from a `ResizeObserver` entry,
+ * because the caller needs the height the content *wants*: a toast that is not frontmost is clipped
+ * to the front one's height, so its own border box has already been overwritten by the very number
+ * this feeds.
+ *
+ * `offsetHeight` rather than `scrollHeight`, because the scrollable overflow counts every
+ * positioned descendant that reaches past the box. An opened-out toast carries exactly that, a hit
+ * area across the gap below it, so a toast that arrived while its stack was open reported the gap
+ * as well, and its content, centred in a row that much taller, dropped below its indicator.
  *
  * That overwriting is also why the height is unset before every reading. The value this produces
  * is what decides the element's own `height`, so reading it back off a sized box would return the
@@ -68,7 +74,7 @@ export const useMeasuredHeight = (
 
         element.style.height = "auto";
 
-        const next = element.scrollHeight;
+        const next = element.offsetHeight;
 
         element.style.height = forced;
 

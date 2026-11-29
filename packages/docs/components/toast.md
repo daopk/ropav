@@ -36,6 +36,11 @@ mounted first.
 usual arrangement when a page shows toasts in more than one corner — each stack is then
 independent.
 
+An `actionProps` with a `label` adds one button. It sits beside the text, and on a screen narrower
+than `sm` it moves under it, in line with the title and only as wide as its label. The toast is a
+grid, so that move is the stylesheet's, and a toast composed by hand gets it too when its
+`ToastActionButton` is a direct child of `Toast`.
+
 `toast.update` replaces a message where it stands, keeping the toast's key and its place in the
 stack, which is how `toast.promise` settles a loading toast into its outcome rather than swapping
 one toast for another. A `timeout` or `onClose` left out of an update is kept.
@@ -56,6 +61,10 @@ at it, that does not pause the timers.
 it: toasts at the top slide down, toasts at the bottom slide up. The stack animates itself, so
 passing `createViewTransitionUpdate().wrapUpdate` as the queue's `wrapUpdate` is what swaps that
 for a chain of view transitions.
+
+On iOS Safari a bottom stack is anchored by a region with no width, and each toast carries the width
+itself. A wide fixed box on that edge makes Safari paint a plate behind its floating toolbar. The
+region keeps its offsets, so moving it clear of the safe area still moves the stack.
 
 ## Accessibility
 
