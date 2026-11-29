@@ -1,0 +1,285 @@
+import type { Meta, StoryObj } from "@storybook/vue3-vite";
+
+import { shallowRef } from "vue";
+
+import { Button } from "../button";
+import { Input } from "../input";
+import { Label } from "../label";
+import {
+  Modal,
+  ModalBackdrop,
+  ModalBody,
+  ModalContainer,
+  ModalDialog,
+  ModalHeader,
+  ModalHeading,
+} from "../modal";
+import { TextField } from "../textfield";
+
+import SheetBackdrop from "./sheet-backdrop.vue";
+import SheetBody from "./sheet-body.vue";
+import SheetCloseTrigger from "./sheet-close-trigger.vue";
+import SheetClose from "./sheet-close.vue";
+import SheetContent from "./sheet-content.vue";
+import SheetDialog from "./sheet-dialog.vue";
+import SheetFooter from "./sheet-footer.vue";
+import SheetHandle from "./sheet-handle.vue";
+import SheetHeader from "./sheet-header.vue";
+import SheetHeading from "./sheet-heading.vue";
+import SheetRoot from "./sheet-root.vue";
+
+// Registered under flat names: a story template is compiled at runtime with no binding metadata, so
+// a dotted tag would be looked up as a component literally named "SheetDialog".
+const components = {
+  Button,
+  Input,
+  Label,
+  Modal,
+  ModalBackdrop,
+  ModalBody,
+  ModalContainer,
+  ModalDialog,
+  ModalHeader,
+  ModalHeading,
+  Sheet: SheetRoot,
+  SheetBackdrop,
+  SheetBody,
+  SheetClose,
+  SheetCloseTrigger,
+  SheetContent,
+  SheetDialog,
+  SheetFooter,
+  SheetHandle,
+  SheetHeader,
+  SheetHeading,
+  TextField,
+};
+
+const meta = {
+  parameters: { layout: "centered" },
+  title: "Components/Overlays/Sheet",
+} satisfies Meta;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+const body = `
+  <SheetBackdrop>
+    <SheetContent>
+      <SheetDialog>
+        <SheetHandle />
+        <SheetCloseTrigger />
+        <SheetHeader>
+          <SheetHeading>Sheet title</SheetHeading>
+        </SheetHeader>
+        <SheetBody>
+          <p class="text-sm text-[var(--rp-muted)]">
+            A panel from the edge of the screen. Close it with the button, by pressing beside it, or
+            with Escape.
+          </p>
+        </SheetBody>
+        <SheetFooter>
+          <SheetClose><Button variant="secondary">Cancel</Button></SheetClose>
+          <SheetClose><Button>Confirm</Button></SheetClose>
+        </SheetFooter>
+      </SheetDialog>
+    </SheetContent>
+  </SheetBackdrop>
+`;
+
+export const Default: Story = {
+  render: () => ({
+    components,
+    template: `
+      <Sheet>
+        <Button variant="secondary">Open sheet</Button>
+        ${body}
+      </Sheet>
+    `,
+  }),
+};
+
+/** `placement` on the root picks the physical edge the sheet comes from. */
+export const Placements: Story = {
+  render: () => ({
+    components,
+    setup: () => ({ placements: ["bottom", "top", "left", "right"] }),
+    template: `
+      <div class="flex flex-wrap gap-3">
+        <Sheet v-for="placement in placements" :key="placement" :placement="placement">
+          <Button variant="secondary">{{ placement }}</Button>
+          <SheetBackdrop>
+            <SheetContent>
+              <SheetDialog>
+                <SheetCloseTrigger />
+                <SheetHeader>
+                  <SheetHeading>From the {{ placement }}</SheetHeading>
+                </SheetHeader>
+                <SheetBody>
+                  <p class="text-sm text-[var(--rp-muted)]">
+                    This sheet comes from the {{ placement }} edge of the screen.
+                  </p>
+                </SheetBody>
+                <SheetFooter>
+                  <SheetClose><Button>Done</Button></SheetClose>
+                </SheetFooter>
+              </SheetDialog>
+            </SheetContent>
+          </SheetBackdrop>
+        </Sheet>
+      </div>
+    `,
+  }),
+};
+
+/** `is-detached` holds the sheet off the edges of the screen, rounded all round. */
+export const Detached: Story = {
+  render: () => ({
+    components,
+    template: `
+      <Sheet is-detached>
+        <Button variant="secondary">Open detached sheet</Button>
+        ${body}
+      </Sheet>
+    `,
+  }),
+};
+
+export const BackdropVariants: Story = {
+  render: () => ({
+    components,
+    setup: () => ({ variants: ["opaque", "blur", "transparent"] }),
+    template: `
+      <div class="flex flex-wrap gap-3">
+        <Sheet v-for="variant in variants" :key="variant">
+          <Button variant="secondary">{{ variant }}</Button>
+          <SheetBackdrop :variant="variant">
+            <SheetContent>
+              <SheetDialog>
+                <SheetHeader><SheetHeading>{{ variant }} backdrop</SheetHeading></SheetHeader>
+                <SheetBody><p class="text-sm">The page behind is {{ variant }}.</p></SheetBody>
+                <SheetFooter><SheetClose><Button>Done</Button></SheetClose></SheetFooter>
+              </SheetDialog>
+            </SheetContent>
+          </SheetBackdrop>
+        </Sheet>
+      </div>
+    `,
+  }),
+};
+
+/** `:is-dismissable="false"`: no press outside and no Escape — only the controls inside close it. */
+export const NonDismissable: Story = {
+  render: () => ({
+    components,
+    template: `
+      <Sheet :is-dismissable="false">
+        <Button variant="secondary">Open sheet</Button>
+        <SheetBackdrop>
+          <SheetContent>
+            <SheetDialog>
+              <SheetHeader><SheetHeading>Finish first</SheetHeading></SheetHeader>
+              <SheetBody><p class="text-sm">Pressing outside or Escape does nothing here.</p></SheetBody>
+              <SheetFooter><SheetClose><Button>Done</Button></SheetClose></SheetFooter>
+            </SheetDialog>
+          </SheetContent>
+        </SheetBackdrop>
+      </Sheet>
+    `,
+  }),
+};
+
+export const ScrollableContent: Story = {
+  render: () => ({
+    components,
+    setup: () => ({ rows: Array.from({ length: 40 }, (_, index) => index + 1) }),
+    template: `
+      <Sheet>
+        <Button variant="secondary">Open long sheet</Button>
+        <SheetBackdrop>
+          <SheetContent>
+            <SheetDialog>
+              <SheetHandle />
+              <SheetHeader><SheetHeading>Terms</SheetHeading></SheetHeader>
+              <SheetBody>
+                <p v-for="row in rows" :key="row" class="py-2 text-sm">Paragraph {{ row }}</p>
+              </SheetBody>
+              <SheetFooter><SheetClose><Button>Accept</Button></SheetClose></SheetFooter>
+            </SheetDialog>
+          </SheetContent>
+        </SheetBackdrop>
+      </Sheet>
+    `,
+  }),
+};
+
+export const WithForm: Story = {
+  render: () => ({
+    components,
+    template: `
+      <Sheet>
+        <Button variant="secondary">Edit profile</Button>
+        <SheetBackdrop>
+          <SheetContent>
+            <SheetDialog>
+              <SheetCloseTrigger />
+              <SheetHeader><SheetHeading>Profile</SheetHeading></SheetHeader>
+              <SheetBody>
+                <div class="flex flex-col gap-4">
+                  <TextField name="name"><Label>Name</Label><Input placeholder="Ada Lovelace" /></TextField>
+                  <TextField name="email"><Label>Email</Label><Input placeholder="ada@example.com" /></TextField>
+                </div>
+              </SheetBody>
+              <SheetFooter>
+                <SheetClose><Button variant="secondary">Cancel</Button></SheetClose>
+                <SheetClose><Button>Save</Button></SheetClose>
+              </SheetFooter>
+            </SheetDialog>
+          </SheetContent>
+        </SheetBackdrop>
+      </Sheet>
+    `,
+  }),
+};
+
+export const Controlled: Story = {
+  render: () => ({
+    components,
+    setup: () => ({ isOpen: shallowRef(false) }),
+    template: `
+      <div class="flex flex-col items-center gap-3">
+        <Button variant="secondary" @click="isOpen = true">Open from outside</Button>
+        <p class="text-sm">Open: {{ isOpen }}</p>
+        <Sheet v-model:is-open="isOpen">
+          ${body}
+        </Sheet>
+      </div>
+    `,
+  }),
+};
+
+/** A sheet opened from inside a modal lands above it. */
+export const FromModal: Story = {
+  render: () => ({
+    components,
+    template: `
+      <Modal>
+        <Button variant="secondary">Open modal</Button>
+        <ModalBackdrop>
+          <ModalContainer>
+            <ModalDialog>
+              <ModalHeader><ModalHeading>Modal</ModalHeading></ModalHeader>
+              <ModalBody>
+                <Sheet>
+                  <Button>Open a sheet over it</Button>
+                  ${body}
+                </Sheet>
+              </ModalBody>
+            </ModalDialog>
+          </ModalContainer>
+        </ModalBackdrop>
+      </Modal>
+    `,
+  }),
+};

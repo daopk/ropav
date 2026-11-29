@@ -1,0 +1,387 @@
+/* -------------------------------------------------------------------------------------------------
+ * Sheet Component Styles
+ * Block: sheet
+ *
+ * A panel from one edge of the screen. The overlay holds the dimming layer and the stage, the
+ * stage places the panel against its edge, and the panel (the content) holds the dialog.
+ * -----------------------------------------------------------------------------------------------*/
+
+/**
+ * Element: trigger - a button that opens the sheet, when it carries the sheet's own styling
+ */
+.rp-sheet__trigger {
+  display: inline-block;
+  cursor: var(--rp-cursor-interactive);
+
+  transition:
+    var(--rp-motion) transform 250ms var(--rp-ease-out-quart),
+    background-color 150ms var(--rp-ease-smooth),
+    box-shadow 150ms var(--rp-ease-out);
+
+  &[data-focus-visible="true"] {
+    --rp-ring:
+      var(--rp-ring-inset,) 0 0 0 var(--rp-ring-offset-width) var(--rp-ring-offset-color),
+      var(--rp-ring-inset,) 0 0 0 calc(2px + var(--rp-ring-offset-width))
+        var(--rp-ring-color, currentcolor);
+    box-shadow: var(--rp-ring), var(--rp-shadow);
+    --rp-ring-color: var(--rp-focus);
+    --rp-ring-offset-color: var(--rp-background);
+    --rp-outline-style: none;
+    outline-style: none;
+    --rp-ring-offset-width: var(--rp-focus-ring-offset);
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: var(--rp-disabled-opacity);
+    cursor: var(--rp-cursor-disabled);
+    pointer-events: none;
+    @media (forced-colors: active) {
+      color: GrayText;
+      border-color: GrayText;
+    }
+  }
+
+  &:active,
+  &[data-pressed="true"] {
+    transform: scale(0.97);
+  }
+}
+
+/**
+ * Element: overlay - the layer over the page that holds the dimming layer and the stage
+ *
+ * The same layer a modal sits on, so a sheet opened from one lands above it by coming later.
+ */
+.rp-sheet__overlay {
+  position: fixed;
+  inset: 0px;
+  z-index: var(--rp-z-index-overlay);
+  height: var(--visual-viewport-height, 100%);
+  width: 100%;
+
+  /* Handed back while it closes, even if the exit is cut short. */
+  &[data-exiting="true"] {
+    pointer-events: none;
+  }
+}
+
+/**
+ * Element: backdrop - the layer that dims the page behind the sheet
+ */
+.rp-sheet__backdrop {
+  position: absolute;
+  inset: 0px;
+  opacity: 1;
+  transition: var(--rp-motion) opacity 250ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  &[data-entering="true"],
+  &[data-exiting="true"] {
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  &[data-exiting="true"] {
+    transition-duration: var(--rp-motion) 200ms;
+  }
+
+  /* As on a drawer: a viewport-wide `backdrop-filter` costs a mid-range phone's GPU enough to drop
+   * the fade's frames, so on a touch screen the blur waits until the fade has finished. */
+  @media (hover: none) and (pointer: coarse) {
+    &:not([data-entering="true"], [data-exiting="true"]) {
+      animation: var(--rp-motion) rp-sheet-backdrop-hold-blur 250ms;
+    }
+
+    &[data-entering="true"],
+    &[data-exiting="true"] {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+@keyframes rp-sheet-backdrop-hold-blur {
+  from,
+  to {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.rp-sheet__backdrop--transparent {
+  background-color: transparent;
+}
+
+.rp-sheet__backdrop--opaque {
+  background-color: var(--rp-backdrop);
+}
+
+.rp-sheet__backdrop--blur {
+  background-color: var(--rp-backdrop);
+  --rp-backdrop-blur: blur(var(--rp-blur-md));
+  -webkit-backdrop-filter: var(--rp-backdrop-blur,) var(--rp-backdrop-brightness,)
+    var(--rp-backdrop-contrast,) var(--rp-backdrop-grayscale,) var(--rp-backdrop-hue-rotate,)
+    var(--rp-backdrop-invert,) var(--rp-backdrop-opacity,) var(--rp-backdrop-saturate,)
+    var(--rp-backdrop-sepia,);
+  backdrop-filter: var(--rp-backdrop-blur,) var(--rp-backdrop-brightness,)
+    var(--rp-backdrop-contrast,) var(--rp-backdrop-grayscale,) var(--rp-backdrop-hue-rotate,)
+    var(--rp-backdrop-invert,) var(--rp-backdrop-opacity,) var(--rp-backdrop-saturate,)
+    var(--rp-backdrop-sepia,);
+}
+
+/**
+ * Element: stage - a viewport-sized box that places the panel against its edge
+ *
+ * A press beside the panel lands here, which is outside the panel and so dismisses the sheet. Not
+ * on the dimming layer: that is a sibling of the panel's ancestors, so the modal machinery makes it
+ * inert along with the rest of the page, and it only paints.
+ */
+.rp-sheet__stage {
+  position: absolute;
+  inset: 0px;
+  display: flex;
+}
+
+.rp-sheet__stage--bottom {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.rp-sheet__stage--top {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.rp-sheet__stage--left,
+.rp-sheet__stage--right {
+  flex-direction: row;
+  align-items: center;
+}
+
+/**
+ * Element: content - the panel itself, against its edge
+ */
+.rp-sheet__content {
+  --sheet-radius: min(32px, var(--rp-component-radius));
+  --sheet-inset: calc(var(--rp-spacing) * 2);
+
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
+  box-sizing: content-box;
+  display: flex;
+  overflow: clip;
+  --rp-outline-style: none;
+  outline-style: none;
+
+  /* The slide in and out, from the edge the sheet is pinned to. */
+  translate: 0 0;
+  transition: var(--rp-motion) translate 250ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  &[data-exiting="true"] {
+    pointer-events: none;
+    transition-duration: var(--rp-motion) 200ms;
+  }
+}
+
+.rp-sheet__content--bottom,
+.rp-sheet__content--top {
+  width: 100%;
+  max-height: calc(100% - 2rem);
+}
+
+.rp-sheet__content--bottom {
+  border-start-start-radius: var(--sheet-radius);
+  border-start-end-radius: var(--sheet-radius);
+
+  &:where([data-entering="true"], [data-exiting="true"]) {
+    translate: 0 calc(100% + var(--sheet-inset));
+  }
+}
+
+.rp-sheet__content--top {
+  border-end-start-radius: var(--sheet-radius);
+  border-end-end-radius: var(--sheet-radius);
+
+  &:where([data-entering="true"], [data-exiting="true"]) {
+    translate: 0 calc(-100% - var(--sheet-inset));
+  }
+}
+
+.rp-sheet__content--left,
+.rp-sheet__content--right {
+  height: 100%;
+  max-height: none;
+  width: min(24rem, 96vw);
+}
+
+/* The placement is a physical edge, so the free space goes to the physical side opposite it, which
+ * a margin says whatever the page's reading direction is. */
+.rp-sheet__content--left {
+  margin-right: auto;
+  border-top-right-radius: var(--sheet-radius);
+  border-bottom-right-radius: var(--sheet-radius);
+
+  &:where([data-entering="true"], [data-exiting="true"]) {
+    translate: calc(-100% - var(--sheet-inset)) 0;
+  }
+}
+
+.rp-sheet__content--right {
+  margin-left: auto;
+  border-top-left-radius: var(--sheet-radius);
+  border-bottom-left-radius: var(--sheet-radius);
+
+  &:where([data-entering="true"], [data-exiting="true"]) {
+    translate: calc(100% + var(--sheet-inset)) 0;
+  }
+}
+
+/* Detached: held off every edge, and rounded all round. */
+.rp-sheet__content[data-detached="true"] {
+  margin: var(--sheet-inset);
+  max-height: calc(100% - var(--sheet-inset) * 2);
+  border-radius: var(--sheet-radius);
+}
+
+.rp-sheet__content--bottom[data-detached="true"],
+.rp-sheet__content--top[data-detached="true"] {
+  width: calc(100% - var(--sheet-inset) * 2);
+}
+
+.rp-sheet__content--left[data-detached="true"],
+.rp-sheet__content--right[data-detached="true"] {
+  height: calc(100% - var(--sheet-inset) * 2);
+}
+
+.rp-sheet__content--left[data-detached="true"] {
+  margin-right: auto;
+}
+
+.rp-sheet__content--right[data-detached="true"] {
+  margin-left: auto;
+}
+
+/**
+ * Element: dialog - fills the panel and carries its surface
+ */
+.rp-sheet__dialog {
+  position: relative;
+  display: flex;
+  min-height: 0px;
+  width: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--rp-overlay);
+  color: var(--rp-overlay-foreground);
+  --rp-shadow: var(--rp-overlay-shadow);
+  box-shadow: var(--rp-ring), var(--rp-shadow);
+  border-radius: inherit;
+  --rp-outline-style: none;
+  outline-style: none;
+
+  /* Forced colours drop the shadow that was the panel's only edge against the page. */
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+}
+
+/**
+ * Element: header - the top section with the title
+ */
+.rp-sheet__header {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--rp-spacing);
+  padding-inline: calc(var(--rp-spacing) * 5);
+  padding-top: calc(var(--rp-spacing) * 4);
+  padding-bottom: calc(var(--rp-spacing) * 2);
+}
+
+/**
+ * Element: heading - the title
+ */
+.rp-sheet__heading {
+  font-size: var(--rp-text-lg);
+  line-height: var(--rp-leading, var(--rp-text-lg--line-height));
+  font-weight: var(--rp-font-weight-semibold);
+}
+
+/**
+ * Element: body - the content, which scrolls when it runs past the panel
+ */
+.rp-sheet__body {
+  min-height: 0px;
+  flex: 1 1 auto;
+  scrollbar-width: var(--rp-scrollbar-width);
+  scrollbar-color: var(--rp-scrollbar-color);
+  scrollbar-gutter: var(--rp-scrollbar-gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: calc(var(--rp-spacing) * 5);
+  padding-block: calc(var(--rp-spacing) * 2);
+}
+
+/**
+ * Element: footer - the actions
+ */
+.rp-sheet__footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--rp-spacing) * 2);
+  padding-inline: calc(var(--rp-spacing) * 5);
+  padding-top: calc(var(--rp-spacing) * 2);
+  padding-bottom: calc(var(--rp-spacing) * 4);
+}
+
+/**
+ * Element: handle - the grab affordance, and its bar
+ */
+.rp-sheet__handle {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding-block: calc(var(--rp-spacing) * 3);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+
+  &[data-dragging="true"] {
+    cursor: grabbing;
+  }
+}
+
+.rp-sheet__handle-bar {
+  display: block;
+  height: 0.3rem;
+  width: calc(var(--rp-spacing) * 8);
+  border-radius: calc(infinity * 1px);
+  background-color: var(--rp-default);
+}
+
+/**
+ * Element: close-trigger - the close button in the corner
+ *
+ * Two classes to beat one: `close-button.css` sets the button `position: relative`, and at equal
+ * weight whichever file an app imports last would decide whether this sits in the corner or in
+ * the flow.
+ */
+.rp-close-button.rp-sheet__close-trigger {
+  position: absolute;
+  top: calc(var(--rp-spacing) * 3);
+  inset-inline-end: calc(var(--rp-spacing) * 3);
+  z-index: 10;
+}

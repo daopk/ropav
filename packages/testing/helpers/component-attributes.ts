@@ -81,6 +81,7 @@ export const CONFIGURATION_ATTRIBUTES = [
   "collapsed",
   "color",
   "default-icon",
+  "detached",
   "direction",
   "entering",
   "exiting",
