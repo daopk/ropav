@@ -390,7 +390,7 @@ const onKeydown = (event: KeyboardEvent) => overlay?.onKeydown(event);
     data-slot="sheet-scroller"
     :style="scrollerStyle"
   >
-    <div aria-hidden="true" :style="startSnap" />
+    <div aria-hidden="true" data-sheet-snap :style="startSnap" />
     <div
       :ref="setStage"
       :class="slots.stage()"
@@ -425,6 +425,6 @@ const onKeydown = (event: KeyboardEvent) => overlay?.onKeydown(event);
         <slot />
       </div>
     </div>
-    <div aria-hidden="true" :style="endSnap" />
+    <div aria-hidden="true" data-sheet-snap :style="endSnap" />
   </div>
 </template>

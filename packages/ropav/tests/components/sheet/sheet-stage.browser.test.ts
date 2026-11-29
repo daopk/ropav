@@ -433,6 +433,48 @@ describe("Sheet stage (browser)", () => {
       expect(showing()).toBeCloseTo(355, 0);
     });
 
+    it("lands a handle drag on the sheet's own points, not on snap points in its body", async () => {
+      await open({ snapPoints: [148, 355], withHandle: true, withTallBody: true });
+
+      const scroller = slot("sheet-scroller")!;
+
+      swipeTo(scroller.scrollHeight);
+      await expect
+        .poll(() => slot("sheet-content")?.dataset["expanded"], { timeout: 3000 })
+        .toBe("true");
+      await frames();
+
+      const expanded = scroller.scrollTop;
+      const body = slot("sheet-body")!;
+
+      // Content of the caller's own that snaps inside the body, which is a scroller of its own.
+      for (let row = 0; row < 40; row++) {
+        const item = document.createElement("div");
+
+        item.style.cssText = "height: 100px; scroll-snap-align: start";
+        body.append(item);
+      }
+
+      body.scrollTop = 1530;
+
+      // Down a little from fully drawn out: nearer all of it than the last point.
+      await dragHandle(150, "slow");
+
+      // Every frame of the release, until it hands back to the browser's snapping, which would
+      // pull a wrong landing back and hide it.
+      const released = scroller.scrollTop;
+      const path: number[] = [];
+
+      while (scroller.hasAttribute("data-handle-dragging")) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        path.push(scroller.scrollTop);
+      }
+
+      // Straight on to all of it showing, never back towards a point inside the body.
+      expect(Math.min(...path)).toBeGreaterThanOrEqual(released - 1);
+      expect(path.at(-1)).toBeCloseTo(expanded, 0);
+    });
+
     it("carries a flick of the handle on to the next point", async () => {
       await open({ snapPoints: [148, 355], withHandle: true, withTallBody: true });
 

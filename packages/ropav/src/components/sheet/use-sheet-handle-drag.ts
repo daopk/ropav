@@ -129,11 +129,18 @@ export const nearestSheetSnap = (
   );
 };
 
-/** Every position the scroller can snap to, measured off its markers. */
+/**
+ * Every position the scroller can snap to, measured off the sheet's own markers: the two extremes
+ * and the snap points. Only those, as the browser sees it: anything of the caller's that snaps sits
+ * in the body, a scroller of its own, and counted here it would pull a release off to a place the
+ * browser then snaps away from.
+ */
 export const sheetSnapTargets = (scroller: HTMLElement, axis: "x" | "y"): number[] => {
   const targets: number[] = [];
 
-  for (const node of scroller.querySelectorAll<HTMLElement>("*")) {
+  for (const node of scroller.querySelectorAll<HTMLElement>(
+    "[data-sheet-snap], [data-sheet-detent]",
+  )) {
     const align = node.style.scrollSnapAlign || getComputedStyle(node).scrollSnapAlign;
 
     if (!align || align.startsWith("none")) continue;
