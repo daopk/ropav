@@ -101,6 +101,59 @@ describe("Switch (browser)", () => {
     }
   });
 
+  it("mirrors the thumb's travel in a right-to-left layout at every size", async () => {
+    // The thumb is offset by `inset-inline-start`, which follows the direction, so an RTL switch
+    // starts against the right edge and ends against the left, the same inset from each.
+    for (const size of ["xs", "sm", "md", "lg"] as const) {
+      const ends = [];
+
+      for (const defaultSelected of [false, true]) {
+        const { container, unmount } = renderSwitch({ defaultSelected, size });
+
+        container.dir = "rtl";
+        await nextTick();
+
+        const control = slot(container, "switch-control").getBoundingClientRect();
+        const thumb = slot(container, "switch-thumb").getBoundingClientRect();
+
+        ends.push({ fromLeft: thumb.left - control.left, fromRight: control.right - thumb.right });
+        unmount();
+      }
+
+      const [off, on] = ends;
+
+      expect(off!.fromRight).toBeCloseTo(on!.fromLeft, 1);
+      expect(off!.fromLeft).toBeCloseTo(on!.fromRight, 1);
+      expect(on!.fromLeft).toBeLessThan(off!.fromLeft);
+    }
+  });
+
+  it("slides the thumb when it toggles, and does not under reduced motion", async () => {
+    const slides = async (reduceMotion: boolean) => {
+      const { container, unmount } = renderSwitch();
+
+      container.dataset["reduceMotion"] = String(reduceMotion);
+      await userEvent.click(slot(container, "switch-content"));
+      await nextTick();
+      // A transition exists only after the style recalc that follows the change.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+
+      const thumb = slot(container, "switch-thumb");
+      const properties = thumb
+        .getAnimations()
+        .map((animation) => (animation as CSSTransition).transitionProperty);
+
+      await settled(thumb);
+      unmount();
+
+      // The logical property runs as the physical one it maps to.
+      return properties.includes("left");
+    };
+
+    expect(await slides(false)).toBe(true);
+    expect(await slides(true)).toBe(false);
+  });
+
   it("sizes the control and the thumb at every size, and indents the help text past the track", async () => {
     // Twice as wide as it is tall, and a thumb 2px clear of it above and below at 1.375:1.
     const sizes = [

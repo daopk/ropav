@@ -220,9 +220,18 @@
   --switch-thumb-height: calc(var(--switch-size) - var(--switch-inset) * 2);
   --switch-thumb-width: calc(var(--switch-thumb-height) * 1.375);
 
-  /* Positioned by margin, which the checked state carries to the far end */
+  /* The margin holds the inset at the start, and the checked state slides the thumb the rest of
+   * the way by its own inline offset rather than by a larger margin. A relative offset moves the
+   * box without laying the row out again, and on a layer of its own the thumb is composited where
+   * it lands each frame instead of being repainted on whichever pixel the margin rounded to, which
+   * is what made it jitter. Both resolve against the track's content box, and `inline-start`
+   * follows the direction, so the thumb ends exactly where the margin used to put it. */
+  --switch-thumb-offset: calc(100% - var(--switch-thumb-width) - var(--switch-inset) * 2);
+  position: relative;
+  inset-inline-start: 0;
   margin-inline-start: var(--switch-inset);
   display: flex;
+  transform: translateZ(0);
   transform-origin: center;
   color: var(--rp-color-black);
   --rp-shadow: var(--rp-field-shadow);
@@ -246,13 +255,13 @@
   }
 
   transition:
-    var(--rp-motion) margin 300ms var(--rp-ease-out-fluid),
+    var(--rp-motion) inset-inline-start 300ms var(--rp-ease-out-fluid),
     background-color 200ms var(--rp-ease-out);
 
-  /* Selected/checked state - use margin instead of translate, leaving the same inset at the end */
+  /* Selected/checked state - slide to the far end, leaving the same inset there */
   .rp-switch[aria-checked="true"] &,
   .rp-switch[data-selected="true"] & {
-    margin-inline-start: calc(100% - var(--switch-thumb-width) - var(--switch-inset));
+    inset-inline-start: var(--switch-thumb-offset);
     color: var(--rp-accent);
 
     background-color: var(--switch-thumb-bg-selected);
