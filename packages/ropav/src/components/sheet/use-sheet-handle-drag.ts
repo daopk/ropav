@@ -18,6 +18,11 @@ import { snapScrollPosition } from "./sheet-stage";
 export const HANDLE_DRAG_VELOCITY = 0.4;
 /** How much of the visible sheet a drag has to cover to dismiss it. */
 export const SHEET_CLOSE_THRESHOLD = 0.25;
+/**
+ * How long a pointer may rest before letting go and still flick. One that is not moving sends no
+ * events, so the last move's speed would otherwise stand however long it was held still.
+ */
+const HANDLE_FLICK_WINDOW_MS = 100;
 const SHEET_RELEASE_MS = 500;
 
 const bezierComponent = (time: number, start: number, end: number) => {
@@ -327,13 +332,14 @@ export const useSheetHandleDrag = (options: UseSheetHandleDragOptions) => {
         : scroller.scrollWidth - scroller.clientWidth;
     const placement = toValue(options.placement);
     const isDismissable = toValue(options.isDismissable);
+    const velocity = event.timeStamp - state.lastTime > HANDLE_FLICK_WINDOW_MS ? 0 : state.velocity;
     // A bottom or right sheet is out of sight at scroll 0; a top or left one at the far end.
     const exited = placement === "bottom" || placement === "right" ? 0 : Math.max(0, extent);
 
     const target = cancelled
       ? state.scroll
       : toValue(options.hasSnapPoints)
-        ? nearestSheetSnap(sheetSnapTargets(scroller, state.axis), current, state.velocity)
+        ? nearestSheetSnap(sheetSnapTargets(scroller, state.axis), current, velocity)
         : sheetDismissTarget({
             current,
             elapsed: event.timeStamp - state.startedAt,

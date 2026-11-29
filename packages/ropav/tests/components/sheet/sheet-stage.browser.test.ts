@@ -332,10 +332,11 @@ describe("Sheet stage (browser)", () => {
 
     /**
      * A pointer drag on the handle. Slow is a drag of events far enough apart, held still before
-     * letting go, that it is no flick; fast is a flick. The framework's own drag cannot do either:
-     * it is one jump, and loses the handle as the handle moves with it.
+     * letting go, that it is no flick; fast is a flick; held is a flick's pull, then held still. The
+     * framework's own drag cannot do any of them: it is one jump, and loses the handle as the handle
+     * moves with it.
      */
-    const dragHandle = async (distance: number, speed: "slow" | "fast") => {
+    const dragHandle = async (distance: number, speed: "slow" | "fast" | "held") => {
       const handle = slot("sheet-handle")!;
       const box = handle.getBoundingClientRect();
       const x = box.left + box.width / 2;
@@ -354,9 +355,9 @@ describe("Sheet stage (browser)", () => {
         );
       }
 
-      if (speed === "slow") {
-        await new Promise((resolve) => setTimeout(resolve, 60));
-        handle.dispatchEvent(new PointerEvent("pointermove", { ...init, ...at(distance) }));
+      // Held still before letting go: a pointer that is not moving sends no events at all.
+      if (speed !== "fast") {
+        await new Promise((resolve) => setTimeout(resolve, speed === "held" ? 500 : 150));
       }
 
       handle.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0, ...at(distance) }));
@@ -440,6 +441,16 @@ describe("Sheet stage (browser)", () => {
       await settled();
 
       expect(showing()).toBeCloseTo(355, 0);
+    });
+
+    it("does not carry on a fast pull that was held still before letting go", async () => {
+      await open({ snapPoints: [148, 355], withHandle: true, withTallBody: true });
+
+      // The flick's pull, but held: whatever speed it had is gone by the time it is let go.
+      await dragHandle(-40, "held");
+      await settled();
+
+      expect(showing()).toBeCloseTo(148, 0);
     });
 
     it("closes when its handle is flicked down from the first point", async () => {
