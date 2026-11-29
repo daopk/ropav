@@ -281,6 +281,17 @@ watch(
       return;
     }
 
+    let hasLeft = false;
+
+    // Swiped, or scrolled, out of sight: that is a close, whoever started it.
+    const leave = () => {
+      if (hasLeft) return;
+
+      hasLeft = true;
+      state.close();
+      overlay.dispatchEvent(new CustomEvent("rp-sheet-close"));
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
@@ -289,11 +300,7 @@ watch(
         isVisible = entry.intersectionRatio > 0;
         hasEntered ||= isVisible;
 
-        // Swiped, or scrolled, out of sight: that is a close, whoever started it.
-        if (hasEntered && !isVisible) {
-          state.close();
-          overlay.dispatchEvent(new CustomEvent("rp-sheet-close"));
-        }
+        if (hasEntered && !isVisible) leave();
       },
       { rootMargin, threshold: [0, 1] },
     );
@@ -301,6 +308,30 @@ watch(
     const dialog = overlay.querySelector("[data-sheet-content]");
 
     if (dialog) observer.observe(dialog);
+
+    /**
+     * A sheet that stops exactly on the edge of the screen touches it with no area, which counts as
+     * intersecting: its ratio falls to 0 without crossing a threshold, and the observer says
+     * nothing. WebKit stops there often. So once a scroll ends, a sheet with nothing left on
+     * screen has left, whatever the observer last said.
+     */
+    const onScrollend = () => {
+      if (!hasEntered || !dialog) return;
+
+      const box = dialog.getBoundingClientRect();
+      const reach = calcToPx(viewportPadding(after, axis));
+      const shown =
+        axis === "y"
+          ? Math.min(box.bottom, innerHeight + reach) - Math.max(box.top, 0)
+          : Math.min(box.right, innerWidth) - Math.max(box.left, 0);
+
+      if (shown <= 0) {
+        isVisible = false;
+        leave();
+      }
+    };
+
+    scroller?.addEventListener("scrollend", onScrollend);
 
     const unregister = registerSheet({
       direction: viewDirection,
@@ -311,6 +342,7 @@ watch(
 
     onCleanup(() => {
       observer.disconnect();
+      scroller?.removeEventListener("scrollend", onScrollend);
       unregister();
       isVisible = false;
       isExpanded.value = false;
