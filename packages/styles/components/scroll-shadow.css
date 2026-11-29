@@ -4,6 +4,9 @@
   --scroll-shadow-size: 40px;
   --scroll-shadow-scrollbar-size: 10px;
   --scroll-shadow-offset: 0px;
+  /* Each root sets its own fade or none. Inherited, a root nested in another would paint the outer
+   * one's fade wherever the automatic mask below falls back on this variable. */
+  --scroll-linear-gradient: initial;
 }
 
 /* Orientation: Vertical */

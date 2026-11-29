@@ -193,6 +193,29 @@ describe("ScrollShadow (browser)", () => {
       expect(fades(root)).toEqual({ end: "0px", start: "0px" });
     });
 
+    /*
+     * Where scroll timelines are missing, an automatic root falls back on the attribute-driven mask,
+     * which paints whatever `--scroll-linear-gradient` resolves to. Inherited, that would be the fade
+     * of a scroll shadow around it, drawn over content that has nothing to scroll. The fallback
+     * itself cannot be reached in a browser that has scroll timelines, so this checks what it rests
+     * on: a root never sees the gradient of one it sits inside.
+     */
+    it("keeps a fade to its own root, away from one nested inside it", async () => {
+      const outer = bare({ mode: "manual" });
+      const nested = document.createElement("div");
+
+      nested.className = "rp-scroll-shadow rp-scroll-shadow--vertical rp-scroll-shadow--fade";
+      nested.dataset["scrollShadowMode"] = "manual";
+      outer.append(nested);
+      outer.dataset["bottomScroll"] = "true";
+      await nextFrame();
+
+      expect(getComputedStyle(outer).getPropertyValue("--scroll-linear-gradient")).toContain(
+        "180deg",
+      );
+      expect(getComputedStyle(nested).getPropertyValue("--scroll-linear-gradient")).toBe("");
+    });
+
     it("leaves controlled mode to the attributes", async () => {
       const root = bare({ mode: "manual" });
 
