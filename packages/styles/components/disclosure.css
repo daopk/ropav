@@ -3,10 +3,6 @@
   position: relative;
 }
 
-.rp-accordion__heading {
-  display: flex;
-}
-
 .rp-disclosure__trigger {
   cursor: var(--rp-cursor-interactive);
   display: inline-block;
