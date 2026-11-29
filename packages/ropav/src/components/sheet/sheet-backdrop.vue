@@ -53,8 +53,8 @@ const swipe = computed(() => getSwipeConfig(placement.value));
 const SCROLL_BUDGET = 2000;
 
 /**
- * Resolves once the scroller stops: on `scrollend`, or straight away when nothing scrolls at all —
- * a scroll to where it already was reports no end.
+ * Resolves once the scroller stops: on `scrollend`, or once it has gone a moment without scrolling —
+ * a scroll to where it already was reports no end, and neither does one cut off part way.
  */
 const scrollSettled = (scroller: HTMLElement) =>
   new Promise<void>((resolve) => {
@@ -71,7 +71,10 @@ const scrollSettled = (scroller: HTMLElement) =>
       resolve();
     };
 
-    const onScroll = () => clearTimeout(idle);
+    const onScroll = () => {
+      clearTimeout(idle);
+      idle = setTimeout(finish, 150);
+    };
 
     scroller.addEventListener("scroll", onScroll, { passive: true });
     scroller.addEventListener("scrollend", finish, { once: true });
@@ -208,6 +211,13 @@ watch(
 
     isEnteringState.value = false;
     isExitingState.value = true;
+
+    // The exit is measured against the geometry the closing sheet takes — a sheet that could not be
+    // dismissed gives its full travel back now — so it waits for that to be laid out first.
+    await nextTick();
+    await nextFrame();
+
+    if (current !== generation) return;
 
     if (overlayElement.value) await exit(overlayElement.value);
 

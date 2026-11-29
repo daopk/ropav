@@ -1,6 +1,6 @@
 import { renderVapor } from "@ropav/testing/helpers/vue";
 import { afterEach, describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 
 import SheetFixture from "./fixtures.vue";
 
@@ -159,6 +159,107 @@ describe("Sheet stage (browser)", () => {
     expect(slot("sheet-content")).toHaveAttribute("data-expanded", "true");
     expect(getComputedStyle(slot("sheet-body")!).overflowY).toBe("auto");
   });
+
+  /**
+   * The exit resolves when the observer sees the sheet leave, with a two-second budget behind it for
+   * a scroll the browser never reports the end of. These assert the event, so a sheet that only ever
+   * leaves on the budget — late, and looking stuck — fails rather than passing two seconds later.
+   */
+  it.each([
+    ["bottom", true],
+    ["top", true],
+    ["bottom", false],
+    ["top", false],
+  ] as const)(
+    "scrolls a %s sheet out until it is seen leaving (dismissable: %s)",
+    async (placement, isDismissable) => {
+      await open({ isDismissable, placement });
+
+      let seen = false;
+
+      slot("sheet-overlay")!.addEventListener("rp-sheet-close", () => {
+        seen = true;
+      });
+
+      if (isDismissable) {
+        await userEvent.keyboard("{Escape}");
+      } else {
+        await userEvent.click(
+          [...slot("sheet-dialog")!.querySelectorAll<HTMLElement>("button")].find(
+            (button) => button.textContent?.trim() === "Done",
+          )!,
+        );
+      }
+
+      await gone();
+
+      expect(seen).toBe(true);
+    },
+  );
+
+  it("cannot be swiped away from the top either when it cannot be dismissed", async () => {
+    const { changes } = await open({ isDismissable: false, placement: "top" });
+    const scroller = slot("sheet-scroller")!;
+
+    swipeTo(scroller.scrollHeight);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    expect(slot("sheet-overlay")).not.toBeNull();
+    expect(rect("sheet-dialog").top).toBeCloseTo(0, 0);
+    expect(changes).toEqual([true]);
+  });
+
+  it("rests on the viewport, not the top of the page, on a page scrolled down", async () => {
+    const tall = document.createElement("div");
+
+    tall.style.height = "4000px";
+    document.body.append(tall);
+    window.scrollTo(0, 1500);
+
+    try {
+      const { changes } = await open();
+      // Read after opening: pressing the trigger scrolls it into view first.
+      const scrolledTo = window.scrollY;
+
+      expect(scrolledTo).toBeGreaterThan(0);
+      expect(rect("sheet-dialog").bottom).toBeCloseTo(innerHeight, 0);
+
+      swipeTo(0);
+      await gone();
+
+      expect(changes).toEqual([true, false]);
+      expect(window.scrollY).toBe(scrolledTo);
+    } finally {
+      tall.remove();
+      window.scrollTo(0, 0);
+    }
+  });
+
+  // Emulating the media query needs the DevTools protocol, which only Chromium has here.
+  it.skipIf(!navigator.userAgent.includes("Chrome"))(
+    "opens and closes without scrolling the way there under reduced motion",
+    async () => {
+      await cdp().send("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+      });
+
+      try {
+        await open();
+
+        expect(rect("sheet-dialog").bottom).toBeCloseTo(innerHeight, 0);
+
+        const started = performance.now();
+
+        await userEvent.keyboard("{Escape}");
+        await gone();
+
+        // No scroll to wait for: well inside the smooth scroll's few hundred milliseconds.
+        expect(performance.now() - started).toBeLessThan(300);
+      } finally {
+        await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+      }
+    },
+  );
 
   describe("the handle", () => {
     it("drags the sheet out and closes it", async () => {
