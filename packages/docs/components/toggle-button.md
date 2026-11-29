@@ -34,12 +34,28 @@ or the icon can follow it.
 </template>
 </Demo>
 
+## Full width
+
+`full-width` stretches the button across its container, for a toggle that sits alone in a narrow
+column or a sheet of settings.
+
+<Demo title="toggle-button-full-width.vue">
+<DemoToggleButtonFullWidth />
+
+<template #code>
+
+<<< @/.vitepress/theme/demos/toggle-button-full-width.vue
+
+</template>
+</Demo>
+
 ## Groups
 
 A [ToggleButtonGroup](/components/toggle-button-group) joins several into one control with
 shared selection. Inside one, the group owns selection: each button needs an `id` to be keyed by,
 and `is-selected` and `default-selected` are ignored, so two buttons can never both think they
-are on.
+are on. A row that should fill its container takes the group's own `full-width`, which shares the
+width out between the buttons, rather than one on each button.
 
 ## Accessibility
 

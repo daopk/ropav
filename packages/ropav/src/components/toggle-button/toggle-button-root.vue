@@ -16,6 +16,7 @@ import { useToggleButtonGroupContext } from "../toggle-button-group/toggle-butto
 // `isSelected` it is worse, since `undefined` is what marks the button as uncontrolled —
 // a cast `false` pins it permanently off, ignoring `defaultSelected` and every click.
 const props = withDefaults(defineProps<ToggleButtonRootProps>(), {
+  fullWidth: undefined,
   isDisabled: undefined,
   isSelected: undefined,
   type: "button",
@@ -56,6 +57,7 @@ const resolvedIsDisabled = computed(
 const styles = computed(() =>
   toggleButtonVariants({
     class: props.class,
+    fullWidth: props.fullWidth,
     isIconOnly: props.isIconOnly,
     size: resolvedSize.value,
     variant: props.variant,

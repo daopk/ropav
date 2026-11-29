@@ -223,3 +223,8 @@
 .rp-toggle-button--icon-only.rp-toggle-button--lg {
   width: calc(var(--rp-spacing) * 10);
 }
+
+/* Full width modifier */
+.rp-toggle-button--full-width {
+  width: 100%;
+}

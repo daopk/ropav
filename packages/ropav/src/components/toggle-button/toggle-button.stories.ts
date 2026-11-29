@@ -15,6 +15,9 @@ const components = { IconBookmark, IconBookmarkFill, IconHeart, IconHeartFill, T
 
 const meta: StoryMeta = {
   argTypes: {
+    fullWidth: {
+      control: { type: "boolean" },
+    },
     isDisabled: {
       control: { type: "boolean" },
     },
@@ -159,6 +162,39 @@ export const IconOnly: Story = {
           :variant="args.variant ?? 'ghost'"
         >
           <IconBookmark />
+        </ToggleButton>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * `full-width` stretches a standalone button across its container. Inside a ToggleButtonGroup
+ * the group's own `full-width` is the one to reach for: it shares the row between its buttons.
+ */
+export const FullWidth: Story = {
+  args: defaultArgs,
+  render: (args) => ({
+    components: { ...components, IconPin, IconPinFill },
+    setup: () => ({ args }),
+    template: `
+      <div class="w-[400px] space-y-3">
+        <ToggleButton full-width :is-disabled="args.isDisabled" :size="args.size">
+          <IconHeart />
+          Like
+        </ToggleButton>
+        <ToggleButton
+          default-selected
+          full-width
+          :is-disabled="args.isDisabled"
+          :size="args.size"
+          variant="ghost"
+        >
+          <template #default="{isSelected}">
+            <IconPinFill v-if="isSelected" />
+            <IconPin v-else />
+            {{ isSelected ? 'Pinned' : 'Pin' }}
+          </template>
         </ToggleButton>
       </div>
     `,

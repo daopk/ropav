@@ -765,7 +765,7 @@ export const catalogue: Record<string, CatalogueEntry> = {
   },
 
   "toggle-button": {
-    controls: ["variant", "size", "isIconOnly", "isDisabled"],
+    controls: ["variant", "size", "isIconOnly", "fullWidth", "isDisabled"],
     file: "components/toggle-button/toggle-button-root.vue",
     node: { children: ["Follow"], root: true, tag: "ToggleButton" },
   },

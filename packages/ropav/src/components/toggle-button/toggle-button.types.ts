@@ -6,6 +6,11 @@ export interface ToggleButtonRootProps {
   /** Selected state in uncontrolled mode. Ignored inside a group, which owns selection. */
   defaultSelected?: boolean;
   /**
+   * Stretches the button to the full width of its container. Inside a ToggleButtonGroup, the
+   * group's own `full-width` already shares the row out between its buttons.
+   */
+  fullWidth?: boolean;
+  /**
    * Identifier in the group's selected keys. Required inside a ToggleButtonGroup, where
    * selection is keyed rather than per-button; unused standalone.
    */

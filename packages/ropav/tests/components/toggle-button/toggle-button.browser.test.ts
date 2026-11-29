@@ -63,4 +63,34 @@ describe("ToggleButton (browser)", () => {
 
     unmount();
   });
+
+  /**
+   * The class is asserted in jsdom; this is the layout it promises. A toggle button is
+   * `fit-content` by default, so without the modifier it stays the width of its label.
+   */
+  describe("full width", () => {
+    const renderIn = (props: Record<string, unknown>) => {
+      const rendered = renderToggleButton(props);
+
+      rendered.container.style.width = "320px";
+
+      return rendered;
+    };
+
+    it("fills its container", () => {
+      const { container, unmount } = renderIn({ fullWidth: true });
+
+      expect(buttonIn(container).getBoundingClientRect().width).toBe(320);
+
+      unmount();
+    });
+
+    it("keeps to its label without it", () => {
+      const { container, unmount } = renderIn({});
+
+      expect(buttonIn(container).getBoundingClientRect().width).toBeLessThan(160);
+
+      unmount();
+    });
+  });
 });

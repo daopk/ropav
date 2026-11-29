@@ -70,6 +70,24 @@ describe("ToggleButton", () => {
 
       unmount();
     });
+
+    it("exposes the full width modifier only when asked for", () => {
+      const plain = renderToggleButton();
+
+      expect(buttonIn(plain.container).classList.contains("rp-toggle-button--full-width")).toBe(
+        false,
+      );
+
+      plain.unmount();
+
+      const stretched = renderToggleButton({ fullWidth: true });
+
+      expect(buttonIn(stretched.container).classList.contains("rp-toggle-button--full-width")).toBe(
+        true,
+      );
+
+      stretched.unmount();
+    });
   });
 
   /**
