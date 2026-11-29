@@ -91,9 +91,11 @@
   }
 }
 
+/* `--skeleton-shimmer-direction` is -1 in RTL, where the shimmer runs right to left. The fallback
+ * keeps the keyframes usable by anything that borrows them without declaring it. */
 @keyframes rp-skeleton {
   100% {
-    transform: translateX(200%);
+    transform: translateX(calc(var(--skeleton-shimmer-direction, 1) * 200%));
   }
 }
 

@@ -22,10 +22,20 @@
 
 /* Animation types */
 .rp-skeleton--shimmer {
+  /* The shimmer travels from the inline start to the inline end, which in RTL is right to left.
+   * A translate only speaks physical directions, so the start offset below and the shared
+   * `rp-skeleton` keyframes multiply theirs by this sign. Declared here rather than on
+   * `.rp-skeleton`, because the pseudo-elements that read it hang off this class. */
+  --skeleton-shimmer-direction: 1;
+
+  &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    --skeleton-shimmer-direction: -1;
+  }
+
   &::after {
     position: absolute;
     inset: 0px;
-    --rp-translate-x: -100%;
+    --rp-translate-x: calc(var(--skeleton-shimmer-direction) * -100%);
     translate: var(--rp-translate-x) var(--rp-translate-y);
     animation: var(--rp-motion) rp-skeleton 2s linear infinite;
     --rp-gradient-position: to right;
@@ -61,7 +71,7 @@
     &::before {
       position: absolute;
       inset: 0px;
-      --rp-translate-x: -100%;
+      --rp-translate-x: calc(var(--skeleton-shimmer-direction) * -100%);
       translate: var(--rp-translate-x) var(--rp-translate-y);
       animation: var(--rp-motion) rp-skeleton 2s linear infinite;
       --rp-content: "";

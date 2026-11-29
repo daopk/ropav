@@ -84,6 +84,15 @@
     .rp-progress-bar__fill {
       width: calc(2 / 5 * 100%);
 
+      /* The fill is anchored at the inline start, which is the right edge in RTL, so the sweep has
+       * to run toward the left there. A transform only speaks physical directions, so the
+       * keyframes multiply their offsets by this sign, the same test the stripes below use. */
+      --progress-bar-sweep-direction: 1;
+
+      &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+        --progress-bar-sweep-direction: -1;
+      }
+
       animation: var(--rp-motion) rp-progress-bar-indeterminate 1.5s cubic-bezier(0.65, 0, 0.35, 1)
         infinite;
     }
@@ -113,10 +122,10 @@
 
 @keyframes rp-progress-bar-indeterminate {
   0% {
-    transform: translateX(-100%);
+    transform: translateX(calc(var(--progress-bar-sweep-direction, 1) * -100%));
   }
   100% {
-    transform: translateX(350%);
+    transform: translateX(calc(var(--progress-bar-sweep-direction, 1) * 350%));
   }
 }
 

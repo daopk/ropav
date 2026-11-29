@@ -66,3 +66,41 @@ describe("ProgressBar band", () => {
     unmount();
   });
 });
+
+/**
+ * Where the indeterminate fill is at two moments of its sweep, read off a paused animation rather
+ * than sampled while it runs.
+ */
+describe("ProgressBar indeterminate sweep", () => {
+  it.skipIf(prefersReduced).each(["ltr", "rtl"] as const)(
+    "starts outside the inline start and runs toward the inline end (%s)",
+    (dir) => {
+      const { container, unmount } = renderVapor(Fixture, { props: { isIndeterminate: true } });
+
+      container.dir = dir;
+
+      const fill = part(container, "progress-bar-fill");
+      const track = part(container, "progress-bar-track").getBoundingClientRect();
+      const [sweep] = fill.getAnimations();
+      const at = (fraction: number) => {
+        sweep!.pause();
+        sweep!.currentTime = 1500 * fraction;
+
+        return fill.getBoundingClientRect();
+      };
+
+      const start = at(0);
+
+      // Wholly past the inline-start edge, so it enters from the side it is anchored to.
+      if (dir === "ltr") expect(start.right).toBeLessThanOrEqual(track.left + 0.5);
+      else expect(start.left).toBeGreaterThanOrEqual(track.right - 0.5);
+
+      const early = at(0.25).left;
+      const late = at(0.75).left;
+
+      expect(dir === "ltr" ? late > early : late < early).toBe(true);
+
+      unmount();
+    },
+  );
+});
