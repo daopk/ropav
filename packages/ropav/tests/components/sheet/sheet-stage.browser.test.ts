@@ -453,6 +453,74 @@ describe("Sheet stage (browser)", () => {
       expect(showing()).toBeCloseTo(148, 0);
     });
 
+    it("draws the sheet out to bring a control focused from the keyboard on screen", async () => {
+      await open({ snapPoints: [148, 355], withTallBody: true });
+
+      const done = [...slot("sheet-dialog")!.querySelectorAll<HTMLElement>("button")].find(
+        (button) => button.textContent?.trim() === "Done",
+      )!;
+
+      // Below the screen while the sheet rests at its first point.
+      expect(done.getBoundingClientRect().top).toBeGreaterThan(innerHeight);
+
+      for (let press = 0; press < 10 && document.activeElement !== done; press++) {
+        await userEvent.keyboard("{Tab}");
+      }
+
+      expect(document.activeElement).toBe(done);
+      await expect
+        .poll(() => slot("sheet-content")?.dataset["expanded"], { timeout: 3000 })
+        .toBe("true");
+      await frames();
+
+      expect(done.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+    });
+
+    it.each([
+      ["a bottom sheet that cannot be dismissed", { isDismissable: false }, "Done"],
+      ["a top sheet", { placement: "top" }, "In the body"],
+    ] as const)("draws %s out for a control focused off screen", async (_, props, text) => {
+      await open({ ...props, snapPoints: [148, 355], withTallBody: true });
+
+      const control = [...slot("sheet-dialog")!.querySelectorAll<HTMLElement>("button")].find(
+        (button) => button.textContent?.trim() === text,
+      )!;
+      const inView = () => {
+        const box = control.getBoundingClientRect();
+
+        return box.top >= 0 && box.bottom <= innerHeight;
+      };
+
+      expect(inView()).toBe(false);
+
+      control.focus();
+      await expect
+        .poll(() => slot("sheet-content")?.dataset["expanded"], { timeout: 3000 })
+        .toBe("true");
+      await frames();
+
+      expect(inView()).toBe(true);
+    });
+
+    it("brings a control far down the body on screen once the sheet is drawn out", async () => {
+      await open({ snapPoints: [148, 355], withTallBody: true });
+
+      const last = document.createElement("button");
+
+      last.textContent = "Last in the body";
+      slot("sheet-body")!.append(last);
+      last.focus();
+      await expect
+        .poll(() => slot("sheet-content")?.dataset["expanded"], { timeout: 3000 })
+        .toBe("true");
+      await frames();
+
+      const box = last.getBoundingClientRect();
+
+      expect(box.top).toBeGreaterThanOrEqual(0);
+      expect(box.bottom).toBeLessThanOrEqual(innerHeight);
+    });
+
     it("closes when its handle is flicked down from the first point", async () => {
       const { changes } = await open({
         snapPoints: [148, 355],

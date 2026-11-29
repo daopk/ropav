@@ -7,7 +7,7 @@ import { computed, shallowRef, watch } from "vue";
 import { provideFieldIdsContext, useFieldIds } from "../../composables/use-field-ids";
 import { provideSurfaceContext } from "../surface";
 
-import { timelineName } from "./sheet-stage";
+import { nextFrame, scrollAlongAxis, timelineName } from "./sheet-stage";
 import { useSheetContext, useSheetOverlayContext } from "./sheet.context";
 
 const props = withDefaults(defineProps<SheetDialogProps>(), { role: "dialog" });
@@ -73,6 +73,43 @@ watch(
   },
   { flush: "post", immediate: true },
 );
+
+/**
+ * A control focused in the part of the sheet that is off screen — one resting at a snap point, with
+ * the rest of it below the edge — draws the sheet out to its full size, so focus never lands where
+ * nobody can see it. Fully revealed is where the stage, a viewport in size, lies on the viewport, so
+ * the distance is read off the stage and holds for every edge and for the clamped geometry alike.
+ */
+const onFocusin = (event: FocusEvent) => {
+  const dialog = element.value;
+  const target = event.target;
+
+  if (!overlay || !dialog || !(target instanceof Element) || target === dialog) return;
+  if (overlay.isEntering.value || overlay.isExiting.value || overlay.isExpanded.value) return;
+
+  const scroller = dialog.closest<HTMLElement>("[data-sheet-scroll]");
+  const stage = dialog.closest<HTMLElement>('[data-slot="sheet-stage"]');
+
+  if (!scroller || !stage || scroller.hasAttribute("data-handle-dragging")) return;
+
+  const { axis } = overlay.swipe.value;
+  const box = target.getBoundingClientRect();
+  const isOffScreen =
+    axis === "y" ? box.top < 0 || box.bottom > innerHeight : box.left < 0 || box.right > innerWidth;
+
+  if (!isOffScreen) return;
+
+  // On the next frame: WebKit reveals the focused element after the event, which cuts short a
+  // smooth scroll started inside it.
+  void nextFrame().then(() => {
+    if (!scroller.isConnected || overlay.isExpanded.value) return;
+
+    const stageBox = stage.getBoundingClientRect();
+    const current = axis === "y" ? scroller.scrollTop : scroller.scrollLeft;
+
+    scrollAlongAxis(scroller, axis, current + (axis === "y" ? stageBox.top : stageBox.left), true);
+  });
+};
 </script>
 
 <template>
@@ -87,6 +124,7 @@ watch(
     :role="props.role"
     :style="style"
     tabindex="-1"
+    @focusin="onFocusin"
   >
     <slot :close="state.close" />
   </section>
