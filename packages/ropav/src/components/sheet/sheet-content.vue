@@ -355,11 +355,21 @@ const styles = computed(() => slots.value.content({ class: props.class }));
 const setElement = (next: unknown) => {
   element.value = (next as HTMLElement | null) ?? null;
   overlay?.registerContentElement(element.value);
-
-  const host = element.value?.closest('[data-slot="sheet-overlay"]')?.parentElement;
-
-  if (host) direction.value = getComputedStyle(host).direction === "rtl" ? "rtl" : "ltr";
 };
+
+/**
+ * Read once the panel is in the document: its ref is set while the overlay is still being built,
+ * before the portal has placed it, when there is no host yet to read the direction from.
+ */
+watch(
+  element,
+  (panel) => {
+    const host = panel?.closest('[data-slot="sheet-overlay"]')?.parentElement;
+
+    if (host) direction.value = getComputedStyle(host).direction === "rtl" ? "rtl" : "ltr";
+  },
+  { flush: "post" },
+);
 
 const setScroller = (next: unknown) => {
   scroller.value = (next as HTMLElement | null) ?? null;

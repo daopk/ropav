@@ -148,6 +148,21 @@ describe("Sheet nesting (browser)", () => {
     expect(overlay("parent")).not.toBeNull();
   });
 
+  it("hands a right-to-left page's direction to a sheet opened from another", async () => {
+    document.documentElement.dir = "rtl";
+
+    try {
+      render();
+      await openSheet("Open parent", "parent");
+      await openSheet("Open child", "child");
+
+      expect(getComputedStyle(dialog("parent")!).direction).toBe("rtl");
+      expect(getComputedStyle(dialog("child")!).direction).toBe("rtl");
+    } finally {
+      document.documentElement.dir = "";
+    }
+  });
+
   // Emulating the media query needs the DevTools protocol, which only Chromium has here.
   it.skipIf(!navigator.userAgent.includes("Chrome"))(
     "does not step back under reduced motion",

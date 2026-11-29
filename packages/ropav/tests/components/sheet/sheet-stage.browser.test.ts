@@ -235,6 +235,23 @@ describe("Sheet stage (browser)", () => {
     }
   });
 
+  it.each(["bottom", "right"] as const)(
+    "hands a right-to-left page's direction back to a %s panel",
+    async (placement) => {
+      document.documentElement.dir = "rtl";
+
+      try {
+        await open({ placement });
+
+        // The scroller runs left to right for its geometry; what is inside reads the page's way.
+        expect(getComputedStyle(slot("sheet-scroller")!).direction).toBe("ltr");
+        expect(getComputedStyle(slot("sheet-dialog")!).direction).toBe("rtl");
+      } finally {
+        document.documentElement.dir = "";
+      }
+    },
+  );
+
   // Emulating the media query needs the DevTools protocol, which only Chromium has here.
   it.skipIf(!navigator.userAgent.includes("Chrome"))(
     "opens and closes without scrolling the way there under reduced motion",
