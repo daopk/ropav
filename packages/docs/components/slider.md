@@ -34,7 +34,30 @@ are typed that way: a handler on a slider given a number receives a number.
 </Demo>
 
 `SliderOutput` renders the current value, formatted through `format-options` the same way a
-number field is. `SliderMarks` draws the ticks.
+number field is.
+
+## Steps and marks
+
+`SliderSteps` goes inside the track and draws a dot at every step. `SliderMarks` goes after the
+track and holds a `SliderMark` for each value worth naming. A mark is labelled with its value,
+formatted as the output formats it, unless you hand it content of its own. Both stand exactly
+where a thumb at their value would, so a dot sits under the knob at every stop and a label under it
+at every mark, and both brighten while the range covers them.
+
+<Demo title="slider-steps-marks.vue">
+<DemoSliderStepsMarks />
+
+<template #code>
+
+<<< @/.vitepress/theme/demos/slider-steps-marks.vue
+
+</template>
+</Demo>
+
+The dots are decorative and hidden from assistive technology: what each stop means is the thumb's
+to announce. A range of more than a thousand steps draws none, since a dot per step could no longer
+show them. A mark outside the range is not drawn. On a vertical slider the marks stand in a column
+beside the track; in a right-to-left one they are counted from the right, like the thumb.
 
 ## Sizing
 

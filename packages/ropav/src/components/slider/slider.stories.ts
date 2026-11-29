@@ -4,7 +4,16 @@ import type { StoryObj } from "@storybook/vue3-vite";
 import { I18nProvider } from "../i18n-provider";
 import { Label } from "../label";
 
-import { Slider, SliderFill, SliderOutput, SliderThumb, SliderTrack } from "./index";
+import {
+  Slider,
+  SliderFill,
+  SliderMark,
+  SliderMarks,
+  SliderOutput,
+  SliderSteps,
+  SliderThumb,
+  SliderTrack,
+} from "./index";
 
 // Registered part by part: a story template is compiled at runtime, with no binding metadata
 // to resolve `SliderTrack` through, so dot notation cannot be used here.
@@ -13,7 +22,10 @@ const components = {
   Label,
   Slider,
   SliderFill,
+  SliderMark,
+  SliderMarks,
   SliderOutput,
+  SliderSteps,
   SliderThumb,
   SliderTrack,
 };
@@ -137,6 +149,67 @@ export const RightToLeft: Story = {
             <SliderFill />
             <SliderThumb v-for="(_, index) in values" :key="index" :index="index" />
           </SliderTrack>
+        </Slider>
+      </I18nProvider>
+    `,
+  }),
+};
+
+/**
+ * `SliderSteps` inside the track draws a dot at every step; `SliderMarks` after it holds a label
+ * at each `SliderMark`. Both brighten as the range reaches them.
+ */
+export const StepsAndMarks: Story = {
+  render: (args) => ({
+    components,
+    setup: () => ({ args, marks: [0, 25, 50, 75, 100] }),
+    template: `
+      <Slider
+        :default-value="[25, 75]"
+        :is-disabled="args.isDisabled"
+        :orientation="args.orientation"
+        :step="5"
+        :class="args.orientation === 'vertical' ? 'h-64' : undefined"
+      >
+        <Label>Range</Label>
+        <SliderOutput />
+        <SliderTrack v-slot="{values}">
+          <SliderFill />
+          <SliderSteps />
+          <SliderThumb v-for="(_, index) in values" :key="index" :index="index" />
+        </SliderTrack>
+        <SliderMarks>
+          <SliderMark v-for="mark in marks" :key="mark" :value="mark" />
+        </SliderMarks>
+      </Slider>
+    `,
+  }),
+};
+
+export const StepsAndMarksVertical: Story = {
+  ...StepsAndMarks,
+  args: { orientation: "vertical" },
+};
+
+/** Marks take their own content, and a right-to-left slider counts them from the right. */
+export const MarksRightToLeft: Story = {
+  render: (args) => ({
+    components,
+    setup: () => ({ args }),
+    template: `
+      <I18nProvider locale="ar-EG">
+        <Slider :default-value="40" :is-disabled="args.isDisabled" :step="20">
+          <Label>السطوع</Label>
+          <SliderOutput />
+          <SliderTrack>
+            <SliderFill />
+            <SliderSteps />
+            <SliderThumb />
+          </SliderTrack>
+          <SliderMarks>
+            <SliderMark :value="0">خافت</SliderMark>
+            <SliderMark :value="100">ساطع</SliderMark>
+          </SliderMarks>
         </Slider>
       </I18nProvider>
     `,

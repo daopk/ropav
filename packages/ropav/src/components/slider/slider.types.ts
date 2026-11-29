@@ -59,8 +59,21 @@ export interface SliderThumbProps {
   form?: string;
 }
 
+export interface SliderStepsProps {
+  class?: string;
+}
+
 export interface SliderMarksProps {
   class?: string;
+}
+
+export interface SliderMarkProps {
+  class?: string;
+  /**
+   * The value the label stands at. A mark outside the slider's range is not drawn. The label
+   * defaults to the value, formatted the way the output formats it.
+   */
+  value: number;
 }
 
 /** State the root and the track hand to their slots. */

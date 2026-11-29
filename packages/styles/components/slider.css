@@ -113,6 +113,8 @@
   .rp-slider__thumb {
     /* Flex container for centering pseudo-elements */
     position: absolute;
+    /* Above the step dots, which sit above the fill. */
+    z-index: 2;
     display: flex;
     cursor: grab;
     align-items: center;
@@ -196,6 +198,61 @@
     &[data-disabled="true"] {
       cursor: default;
     }
+  }
+
+  /* Step dots, one per step, drawn inside the track. Decorative: what each one means is the
+   * thumb's to announce. Above the fill and below the thumbs. */
+  .rp-slider__steps {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .rp-slider__step {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--rp-muted) 25%, transparent);
+
+    &[data-filled="true"] {
+      background-color: color-mix(in oklab, var(--rp-accent-foreground) 25%, transparent);
+    }
+  }
+
+  /* Mark labels, a row of their own after the track. Every mark sits in the same cell and is
+   * placed along it by its value, so a label stands under the thumb at that value. */
+  .rp-slider__marks {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rp-slider__mark {
+    position: relative;
+    width: max-content;
+    font-size: var(--rp-text-xs);
+    line-height: var(--rp-leading, var(--rp-text-xs--line-height));
+    color: var(--rp-muted);
+    --rp-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--rp-ordinal,) var(--rp-slashed-zero,) var(--rp-numeric-figure,)
+      var(--rp-numeric-spacing,) var(--rp-numeric-fraction,);
+
+    grid-area: 1 / 1;
+    justify-self: start;
+
+    /* Brightens as the range reaches it, and dims again as the range leaves. */
+    transition: var(--rp-motion) color 200ms var(--rp-ease-smooth);
+
+    &[data-filled="true"] {
+      color: var(--rp-foreground);
+    }
+  }
+
+  /* The bare track drops the gap its empty rows would take; marks are a row that needs it. */
+  &:not(:has([data-slot="label"])):not(:has(.rp-slider__output)):has(> .rp-slider__marks) {
+    row-gap: var(--rp-spacing);
   }
 
   /* Disabled state */
@@ -283,6 +340,30 @@
         width: var(--slider-thumb-length);
         height: var(--slider-thumb-thickness);
       }
+    }
+
+    /* Centred on the point the value names, which is counted from the right in RTL. */
+    .rp-slider__step {
+      top: calc(1 / 2 * 100%);
+      translate: -50% -50%;
+    }
+
+    .rp-slider__steps[data-direction="rtl"] .rp-slider__step {
+      translate: 50% -50%;
+    }
+
+    /* Held short of either end by the thumb's inset, as the track's spacers hold the thumb, so
+     * the row spans exactly the travel. */
+    .rp-slider__marks {
+      margin-inline: var(--slider-thumb-inset);
+    }
+
+    .rp-slider__mark {
+      translate: -50%;
+    }
+
+    .rp-slider__marks[data-direction="rtl"] .rp-slider__mark {
+      translate: 50%;
     }
   }
 
@@ -390,6 +471,36 @@
         width: var(--slider-thumb-thickness);
         height: var(--slider-thumb-length);
       }
+    }
+
+    /* With marks, a second column beside the track holds them, and the label and the output span
+     * both so they stay centred over the pair. */
+    &:has(> .rp-slider__marks) {
+      grid-template-columns: auto auto;
+      justify-content: center;
+
+      [data-slot="label"],
+      .rp-slider__output {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .rp-slider__step {
+      left: calc(1 / 2 * 100%);
+      translate: -50% 50%;
+    }
+
+    .rp-slider__marks {
+      grid-row: track;
+      grid-column: 2;
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: max-content;
+      margin-block: var(--slider-thumb-inset);
+    }
+
+    .rp-slider__mark {
+      translate: 0 50%;
+      align-self: end;
     }
   }
 }

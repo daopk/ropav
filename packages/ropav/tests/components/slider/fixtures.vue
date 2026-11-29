@@ -2,7 +2,16 @@
 import type { SliderProps } from "@/components/slider";
 
 import { Label } from "@/components/label";
-import { Slider, SliderFill, SliderOutput, SliderThumb, SliderTrack } from "@/components/slider";
+import {
+  Slider,
+  SliderFill,
+  SliderMark,
+  SliderMarks,
+  SliderOutput,
+  SliderSteps,
+  SliderThumb,
+  SliderTrack,
+} from "@/components/slider";
 
 defineProps<
   SliderProps & {
@@ -16,6 +25,10 @@ defineProps<
     form?: string;
     /** Renders a preview of the value under a hovering pointer, placed where a press would go. */
     withHoverPreview?: boolean;
+    /** Draws a dot at every step inside the track. */
+    withSteps?: boolean;
+    /** Labels these values in a row of marks after the track. */
+    marks?: number[];
   }
 >();
 
@@ -50,6 +63,7 @@ defineEmits<{
         >{{ hoverValue }}</span
       >
       <SliderFill />
+      <SliderSteps v-if="$props.withSteps" />
       <SliderThumb
         v-for="(_, index) in values"
         :key="index"
@@ -58,5 +72,8 @@ defineEmits<{
         :name="index === 0 ? $props.name : undefined"
       />
     </SliderTrack>
+    <SliderMarks v-if="$props.marks">
+      <SliderMark v-for="mark in $props.marks" :key="mark" :value="mark" />
+    </SliderMarks>
   </Slider>
 </template>

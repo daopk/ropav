@@ -681,6 +681,172 @@ describe("Slider (browser)", () => {
     });
   });
 
+  /**
+   * Step dots inside the track and mark labels after it, each placed by its value so it stands
+   * where the thumb would at that value, and lit while the range covers it.
+   */
+  describe("steps and marks", () => {
+    const centre = (element: Element, axis: "x" | "y" = "x") => {
+      const box = element.getBoundingClientRect();
+
+      return axis === "x" ? box.left + box.width / 2 : box.top + box.height / 2;
+    };
+
+    const byValue = (container: HTMLElement, name: string, value: number) =>
+      container.querySelector<HTMLElement>(`[data-slot='${name}'][data-value='${value}']`)!;
+
+    it("puts a dot at every step and a label under each thumb's value", async () => {
+      const { container, unmount } = renderSlider({
+        defaultValue: [20, 60],
+        marks: [0, 20, 60, 100],
+        step: 10,
+        withSteps: true,
+      });
+
+      await nextTick();
+
+      expect(slots(container, "slider-step")).toHaveLength(11);
+      expect(slot(container, "slider-steps")).toHaveAttribute("aria-hidden", "true");
+
+      const [low, high] = slots(container, "slider-thumb");
+
+      for (const [thumb, value] of [
+        [low!, 20],
+        [high!, 60],
+      ] as const) {
+        expect(centre(byValue(container, "slider-step", value))).toBeCloseTo(centre(thumb), 0);
+        expect(centre(byValue(container, "slider-mark", value))).toBeCloseTo(centre(thumb), 0);
+      }
+
+      // The ends of the travel, where the thumbs would be at the minimum and the maximum.
+      const track = slot(container, "slider-track");
+      const box = track.getBoundingClientRect();
+
+      expect(centre(byValue(container, "slider-mark", 0))).toBeCloseTo(
+        box.left + track.clientLeft,
+        0,
+      );
+      expect(centre(byValue(container, "slider-mark", 100))).toBeCloseTo(
+        box.left + track.clientLeft + track.clientWidth,
+        0,
+      );
+
+      unmount();
+    });
+
+    it("lights what the range covers, and fades the label in as the range reaches it", async () => {
+      const { container, unmount } = renderSlider({
+        defaultValue: [20, 60],
+        marks: [0, 40, 100],
+        step: 10,
+        withSteps: true,
+      });
+
+      await nextTick();
+
+      const filled = (name: string) =>
+        slots(container, name)
+          .filter((element) => element.dataset["filled"] === "true")
+          .map((element) => Number(element.dataset["value"]));
+
+      expect(filled("slider-step")).toEqual([20, 30, 40, 50, 60]);
+      expect(filled("slider-mark")).toEqual([40]);
+
+      const inside = getComputedStyle(byValue(container, "slider-mark", 40));
+      const outside = getComputedStyle(byValue(container, "slider-mark", 0));
+
+      expect(inside.color).not.toBe(outside.color);
+      expect(inside.transitionProperty).toContain("color");
+
+      unmount();
+    });
+
+    it("labels a mark with the formatted value unless handed its own, and skips one off the range", async () => {
+      const { container, unmount } = renderSlider({
+        defaultValue: 0.5,
+        formatOptions: { style: "percent" },
+        marks: [0, 0.5, 2],
+        maxValue: 1,
+        step: 0.1,
+        withSteps: true,
+      });
+
+      await nextTick();
+
+      expect(slots(container, "slider-mark").map((mark) => mark.textContent)).toEqual([
+        "0%",
+        "50%",
+      ]);
+      // 0 to 1 by 0.1 is eleven dots, the last one not lost to floating-point drift.
+      expect(slots(container, "slider-step").map((step) => step.dataset["value"])).toEqual([
+        "0",
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "0.6",
+        "0.7",
+        "0.8",
+        "0.9",
+        "1",
+      ]);
+
+      unmount();
+    });
+
+    it("draws no dots at all for more than a thousand steps", async () => {
+      const { container, unmount } = renderSlider({ maxValue: 10_000, step: 1, withSteps: true });
+
+      await nextTick();
+
+      expect(slot(container, "slider-steps")).toBeNull();
+
+      unmount();
+    });
+
+    it("places them up a vertical slider, the marks in a column beside the track", async () => {
+      const { container, unmount } = renderSlider({
+        class: "h-64",
+        defaultValue: 30,
+        marks: [0, 30, 100],
+        orientation: "vertical",
+        step: 10,
+        withSteps: true,
+      });
+
+      await nextTick();
+
+      const thumb = slot(container, "slider-thumb");
+
+      expect(centre(byValue(container, "slider-step", 30), "y")).toBeCloseTo(centre(thumb, "y"), 0);
+      expect(centre(byValue(container, "slider-mark", 30), "y")).toBeCloseTo(centre(thumb, "y"), 0);
+      expect(slot(container, "slider-marks").getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        slot(container, "slider-track").getBoundingClientRect().right,
+      );
+
+      unmount();
+    });
+
+    it("counts them from the right in a right-to-left layout", async () => {
+      const { container, unmount } = renderVapor(RtlSliderFixture, {
+        props: { defaultValue: 20, marks: [0, 20, 100], step: 10, withSteps: true },
+      });
+
+      await nextTick();
+
+      const thumb = slot(container, "slider-thumb");
+
+      expect(centre(byValue(container, "slider-step", 20))).toBeCloseTo(centre(thumb), 0);
+      expect(centre(byValue(container, "slider-mark", 20))).toBeCloseTo(centre(thumb), 0);
+      expect(centre(byValue(container, "slider-mark", 0))).toBeGreaterThan(
+        centre(byValue(container, "slider-mark", 100)),
+      );
+
+      unmount();
+    });
+  });
+
   it("has no accessibility violations", async () => {
     const { container, unmount } = renderSlider({ defaultValue: 30 });
 

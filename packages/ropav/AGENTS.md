@@ -95,7 +95,8 @@ nothing else; `TableContent` owns `aria-label`, `selection-mode`, `v-model:selec
 
 **5. An indicator belongs to its item.** `TabsIndicator` goes inside each `TabsTab`, not beside the
 list. Same for `ListBoxItemIndicator` inside `ListBoxItem` and `MenuItemIndicator` inside
-`MenuItem`.
+`MenuItem`. A slider's `SliderSteps` goes inside `SliderTrack`, while `SliderMarks` and its
+`SliderMark`s go after the track, as children of `Slider`.
 
 ```vue
 <Tabs>
