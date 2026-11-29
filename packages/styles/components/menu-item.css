@@ -44,14 +44,17 @@
     height: calc(var(--rp-spacing) * 3.5);
   }
 
-  /* Add inline-start padding when indicator is present */
-  &:has(.rp-menu-item__indicator) {
+  /* Room at the inline start for a selection indicator. The submenu chevron wears the indicator
+   * class too, but it sits at the inline end, so it is left out by name - which leaves the room in
+   * place on a row that has both, where a rule keyed on the submenu would take it from the
+   * checkmark and draw it over the label. */
+  &:has(.rp-menu-item__indicator:not(.rp-menu-item__indicator--submenu)) {
     padding-inline-start: calc(var(--rp-spacing) * 7);
   }
 
-  /* Add inline-end padding when indicator is present and has submenu */
-  &[data-has-submenu="true"]:has(.rp-menu-item__indicator) {
-    padding-inline-start: calc(var(--rp-spacing) * 2);
+  /* Room at the inline end for the chevron. The start is left to the rule above, or to the base
+   * padding when there is no selection indicator. */
+  &[data-has-submenu="true"]:has(.rp-menu-item__indicator--submenu) {
     padding-inline-end: calc(var(--rp-spacing) * 7);
   }
 
@@ -215,12 +218,6 @@
   --rp-duration: 250ms;
   transition-duration: var(--rp-motion) 250ms;
 
-  /* Position on the inline-end when menu item has submenu */
-  .rp-menu-item[data-has-submenu="true"] & {
-    inset-inline-start: auto;
-    inset-inline-end: calc(var(--rp-spacing) * 2);
-  }
-
   /* Checkmark SVG indicator */
   [data-slot="menu-item-indicator--checkmark"] {
     width: calc(var(--rp-spacing) * 2.5);
@@ -265,9 +262,15 @@
   }
 }
 
-/* Submenu indicator (chevron-right) */
+/* Submenu indicator (chevron-right). Only the chevron moves to the inline end; a checkmark on the
+ * same row keeps the start the indicator rule gives it. */
 .rp-menu-item__indicator--submenu {
   color: var(--rp-muted);
+
+  .rp-menu-item[data-has-submenu="true"] & {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--rp-spacing) * 2);
+  }
 
   svg {
     width: calc(var(--rp-spacing) * 3);

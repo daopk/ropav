@@ -35,6 +35,14 @@ export const RENAMED: Renamed = {
   '.rp-toast:not([data-frontmost="true"]):not([data-expanded="true"])':
     '.rp-toast:not([data-frontmost="true"])',
 
+  // Narrowed rather than moved: a row with a checkmark and a submenu kept the chevron's padding
+  // and lost the checkmark's, so each rule now names the indicator it makes room for. The
+  // values carry over unchanged.
+  ":is(.rp-menu-item):has(.rp-menu-item__indicator:not(.rp-menu-item__indicator--submenu))":
+    ":is(.rp-menu-item):has(.rp-menu-item__indicator)",
+  ':is(.rp-menu-item)[data-has-submenu="true"]:has(.rp-menu-item__indicator--submenu)':
+    ':is(.rp-menu-item)[data-has-submenu="true"]:has(.rp-menu-item__indicator)',
+
   // The same weighting, reaching the icon nested inside that rule.
   ':is(.rp-search-field .rp-search-field__clear-button) [data-slot="close-button-icon"]':
     ':is(.rp-search-field__clear-button) [data-slot="close-button-icon"]',

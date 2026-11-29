@@ -92,4 +92,55 @@ describe("Menu (browser)", () => {
       unmount();
     });
   });
+
+  /*
+   * Built from the classes rather than through a submenu trigger, because the question is only
+   * where the stylesheet puts three boxes, and a row that both selects and opens a submenu is a
+   * composition the stylesheet has to allow whichever component produced it.
+   */
+  describe("the indicators", () => {
+    const row = (dir: "ltr" | "rtl", { check = true, submenu = true } = {}) => {
+      const host = document.createElement("div");
+
+      host.dir = dir;
+      host.style.width = "240px";
+      host.innerHTML = `
+        <div class="rp-menu-item" data-has-submenu="${submenu}">
+          ${check ? '<span class="rp-menu-item__indicator" data-slot="check"></span>' : ""}
+          <span data-slot="label">Share</span>
+          ${submenu ? '<span class="rp-menu-item__indicator rp-menu-item__indicator--submenu" data-slot="chevron"></span>' : ""}
+        </div>`;
+      document.body.appendChild(host);
+      probes.push(host);
+
+      const box = (slot: string) =>
+        host.querySelector<HTMLElement>(`[data-slot="${slot}"]`)?.getBoundingClientRect();
+
+      return { check: box("check"), chevron: box("chevron"), label: box("label")! };
+    };
+
+    it.each(["ltr", "rtl"] as const)(
+      "keeps the checkmark, the label and the chevron apart on a row with all three (%s)",
+      (dir) => {
+        const { check, chevron, label } = row(dir);
+        const [start, end] = dir === "ltr" ? [check!, chevron!] : [chevron!, check!];
+
+        // In reading order: checkmark, label, chevron, with none of them overlapping.
+        expect(start.right).toBeLessThanOrEqual(label.left);
+        expect(label.right).toBeLessThanOrEqual(end.left);
+        expect(dir === "ltr" ? check!.left : check!.right).toBeCloseTo(
+          dir === "ltr" ? label.left - 20 : label.right + 20,
+          0,
+        );
+      },
+    );
+
+    it("gives a row with only a chevron the base start padding, and the chevron the end", () => {
+      const { chevron, label } = row("ltr", { check: false });
+      const plain = row("ltr", { check: false, submenu: false });
+
+      expect(label.left).toBe(plain.label.left);
+      expect(chevron!.left).toBeGreaterThan(label.right);
+    });
+  });
 });
