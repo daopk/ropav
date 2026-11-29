@@ -40,12 +40,17 @@
   --rp-outline-style: none;
   outline-style: none;
 
-  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. */
+  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. Each
+   * state names the one it paints in `--search-field-group-bg-current` rather than in
+   * `background-color`; the control inside inherits it, and paints its autofill cover with it. It
+   * is a property of its own rather than `--search-field-group-bg` reassigned, because a caller's
+   * `--search-field-group-bg` would then pin every state. */
   --search-field-group-bg: var(--rp-field-background, var(--rp-default));
   --search-field-group-bg-hover: var(--rp-field-hover);
   --search-field-group-bg-focus: var(--rp-field-focus);
+  --search-field-group-bg-current: var(--search-field-group-bg);
 
-  background-color: var(--search-field-group-bg);
+  background-color: var(--search-field-group-bg-current);
   border-width: var(--rp-border-width-field);
   border-color: var(--rp-field-border);
 
@@ -66,7 +71,7 @@
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--search-field-group-bg-hover);
+      --search-field-group-bg-current: var(--search-field-group-bg-hover);
       border-color: var(--rp-field-border-hover);
     }
   }
@@ -115,7 +120,7 @@
         outline-color: Highlight;
       }
     }
-    background-color: var(--search-field-group-bg-focus);
+    --search-field-group-bg-current: var(--search-field-group-bg-focus);
     border-color: var(--rp-field-border-invalid);
   }
 
@@ -129,21 +134,6 @@
       color: GrayText;
       border-color: GrayText;
     }
-  }
-
-  /**
-   * Browser autofill state.
-   * The user-agent paints `:-webkit-autofill`/`:autofill` on the inner <input>
-   * only. Because the input has its border-radius stripped on whichever side
-   * touches the search icon or clear button, the autofill highlight ends up
-   * as a sharp-cornered rectangle and the sibling slots receive no highlight.
-   * Lift the highlight onto the group so the rounded shell + icon + clear
-   * button all share it.
-   */
-  &:has([data-slot="search-field-input"]:-webkit-autofill),
-  &:has([data-slot="search-field-input"]:autofill) {
-    background-color: var(--search-field-group-bg-focus);
-    border-color: var(--rp-field-border-focus);
   }
 }
 
@@ -201,21 +191,37 @@
   }
 
   /**
-   * Neutralize the browser's per-input autofill paint so the inner <input>
-   * doesn't draw a sharp-cornered yellow rectangle. The unified highlight
-   * is applied to `.rp-search-field__group` above. Preserve the autofilled
-   * text and caret colors, and pin the background-color transition so the
-   * inset box-shadow trick doesn't flicker on state changes.
+   * Browser autofill paints only this control, under a background of its own the author cannot
+   * override. A transparent inset shadow let that paint through, and lifting the focus fill onto
+   * the group in its place swapped the `--secondary` fill for the primary one. The cover is now the
+   * group's own fill - `--search-field-group-bg-current`, inherited from `.rp-search-field__group`,
+   * so the search icon and clear button and the control stay one colour. The border stays on the
+   * group: autofill is not focus. The group clips to its rounded shape, so the corners take care of
+   * themselves.
+   *
+   * The control fills the group's box, so an opaque cover would paint over the field edge the group
+   * draws as an inset shadow. The clip keeps it 1px - the edge's width in every theme - inside the
+   * shell, which shows the edge again; where the control meets a search icon or clear button, what
+   * the clip uncovers is the group's fill, the same colour as the cover, so no line appears there.
+   *
+   * box-shadow is not transitioned: the cover has to be there at once, or the highlight shows round
+   * it while it grows in from nothing.
    */
   &:-webkit-autofill,
   &:-webkit-autofill:hover,
   &:-webkit-autofill:focus,
   &:-webkit-autofill:active,
-  &:autofill {
-    -webkit-box-shadow: 0 0 0 1000px transparent inset;
-    box-shadow: 0 0 0 1000px transparent inset;
-    -webkit-text-fill-color: var(--rp-field-foreground);
-    caret-color: var(--rp-field-foreground);
+  &:autofill,
+  &:autofill:hover,
+  &:autofill:focus,
+  &:autofill:active {
+    clip-path: inset(
+      1px round max(0px, calc(var(--rp-field-radius, calc(var(--rp-radius) * 0.75)) - 1px))
+    );
+    -webkit-box-shadow: 0 0 0 1000px var(--search-field-group-bg-current) inset;
+    box-shadow: 0 0 0 1000px var(--search-field-group-bg-current) inset;
+    -webkit-text-fill-color: var(--rp-field-foreground, var(--rp-foreground));
+    caret-color: var(--rp-field-foreground, var(--rp-foreground));
     transition: var(--rp-motion) background-color 9999s ease-in-out 0s;
   }
 }

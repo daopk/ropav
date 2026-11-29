@@ -32,12 +32,17 @@
   --rp-outline-style: none;
   outline-style: none;
 
-  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. */
+  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. Each
+   * state names the one it paints in `--number-field-group-bg-current` rather than in
+   * `background-color`; the control inside inherits it, and paints its autofill cover with it. It
+   * is a property of its own rather than `--number-field-group-bg` reassigned, because a caller's
+   * `--number-field-group-bg` would then pin every state. */
   --number-field-group-bg: var(--rp-field-background, var(--rp-default));
   --number-field-group-bg-hover: var(--rp-field-hover);
   --number-field-group-bg-focus: var(--rp-field-focus);
+  --number-field-group-bg-current: var(--number-field-group-bg);
 
-  background-color: var(--number-field-group-bg);
+  background-color: var(--number-field-group-bg-current);
   border-width: var(--rp-border-width-field);
   border-color: var(--rp-field-border);
 
@@ -71,7 +76,7 @@
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--number-field-group-bg-hover);
+      --number-field-group-bg-current: var(--number-field-group-bg-hover);
       border-color: var(--rp-field-border-hover);
     }
   }
@@ -93,7 +98,7 @@
       outline-offset: 0;
     }
     border-color: var(--rp-field-border-focus);
-    background-color: var(--number-field-group-bg-focus);
+    --number-field-group-bg-current: var(--number-field-group-bg-focus);
   }
 
   /* Invalid state */
@@ -122,7 +127,7 @@
         outline-color: Highlight;
       }
     }
-    background-color: var(--number-field-group-bg-focus);
+    --number-field-group-bg-current: var(--number-field-group-bg-focus);
     border-color: var(--rp-field-border-invalid);
   }
 
@@ -136,21 +141,6 @@
       color: GrayText;
       border-color: GrayText;
     }
-  }
-
-  /**
-   * Browser autofill state.
-   * The user-agent paints `:-webkit-autofill`/`:autofill` on the inner <input>
-   * only. Because the input has its border-radius stripped on whichever side
-   * touches the increment/decrement buttons, the autofill highlight ends up
-   * as a sharp-cornered rectangle and the buttons receive no highlight.
-   * Lift the highlight onto the group so the rounded shell + buttons all
-   * share it. (Affects autofilled numeric fields, e.g. OTP/year inputs.)
-   */
-  &:has([data-slot="number-field-input"]:-webkit-autofill),
-  &:has([data-slot="number-field-input"]:autofill) {
-    background-color: var(--number-field-group-bg-focus);
-    border-color: var(--rp-field-border-focus);
   }
 }
 
@@ -199,21 +189,36 @@
   }
 
   /**
-   * Neutralize the browser's per-input autofill paint so the inner <input>
-   * doesn't draw a sharp-cornered yellow rectangle. The unified highlight
-   * is applied to `.rp-number-field__group` above. Preserve the autofilled
-   * text and caret colors, and pin the background-color transition so the
-   * inset box-shadow trick doesn't flicker on state changes.
+   * Browser autofill paints only this control, under a background of its own the author cannot
+   * override. A transparent inset shadow let that paint through, and lifting the focus fill onto
+   * the group in its place swapped the `--secondary` fill for the primary one. The cover is now the
+   * group's own fill - `--number-field-group-bg-current`, inherited from `.rp-number-field__group`,
+   * so the stepper buttons and the control stay one colour. The border stays on the group: autofill
+   * is not focus. The group clips to its rounded shape, so the corners take care of themselves.
+   *
+   * The control fills the group's box, so an opaque cover would paint over the field edge the group
+   * draws as an inset shadow. The clip keeps it 1px - the edge's width in every theme - inside the
+   * shell, which shows the edge again; where the control meets a stepper button, what the clip
+   * uncovers is the group's fill, the same colour as the cover, so no line appears there.
+   *
+   * box-shadow is not transitioned: the cover has to be there at once, or the highlight shows round
+   * it while it grows in from nothing.
    */
   &:-webkit-autofill,
   &:-webkit-autofill:hover,
   &:-webkit-autofill:focus,
   &:-webkit-autofill:active,
-  &:autofill {
-    -webkit-box-shadow: 0 0 0 1000px transparent inset;
-    box-shadow: 0 0 0 1000px transparent inset;
-    -webkit-text-fill-color: var(--rp-field-foreground);
-    caret-color: var(--rp-field-foreground);
+  &:autofill,
+  &:autofill:hover,
+  &:autofill:focus,
+  &:autofill:active {
+    clip-path: inset(
+      1px round max(0px, calc(var(--rp-field-radius, calc(var(--rp-radius) * 0.75)) - 1px))
+    );
+    -webkit-box-shadow: 0 0 0 1000px var(--number-field-group-bg-current) inset;
+    box-shadow: 0 0 0 1000px var(--number-field-group-bg-current) inset;
+    -webkit-text-fill-color: var(--rp-field-foreground, var(--rp-foreground));
+    caret-color: var(--rp-field-foreground, var(--rp-foreground));
     transition: var(--rp-motion) background-color 9999s ease-in-out 0s;
   }
 }

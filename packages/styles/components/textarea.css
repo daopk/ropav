@@ -23,12 +23,16 @@
     color: var(--rp-field-placeholder, var(--rp-muted));
   }
 
-  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. */
+  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. Each
+   * state names the one it paints in `--textarea-bg-current` rather than in `background-color`, so
+   * the autofill cover below can paint the same fill. It is a property of its own rather than
+   * `--textarea-bg` reassigned, because a caller's `--textarea-bg` would then pin every state. */
   --textarea-bg: var(--rp-field-background, var(--rp-default));
   --textarea-bg-hover: var(--rp-field-hover);
   --textarea-bg-focus: var(--rp-field-focus);
+  --textarea-bg-current: var(--textarea-bg);
 
-  background-color: var(--textarea-bg);
+  background-color: var(--textarea-bg-current);
 
   min-height: 38px;
 
@@ -57,7 +61,7 @@
   @media (hover: hover) {
     &:hover:not(:focus):not(:focus-visible),
     &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
-      background-color: var(--textarea-bg-hover);
+      --textarea-bg-current: var(--textarea-bg-hover);
       border-color: var(--rp-field-border-hover);
     }
   }
@@ -79,7 +83,7 @@
       outline-offset: 0;
     }
     border-color: var(--rp-field-border-focus);
-    background-color: var(--textarea-bg-focus);
+    --textarea-bg-current: var(--textarea-bg-focus);
   }
 
   /* Focus visible state */
@@ -111,7 +115,7 @@
         outline-color: Highlight;
       }
     }
-    background-color: var(--textarea-bg-focus);
+    --textarea-bg-current: var(--textarea-bg-focus);
   }
 
   /* Disabled state */
@@ -125,6 +129,36 @@
       color: GrayText;
       border-color: GrayText;
     }
+  }
+
+  /* Browser autofill - `:-webkit-autofill` in Chromium and Safari, `:autofill` in Firefox. The
+   * user agent paints a background of its own over the author's and gives it no way to say
+   * otherwise, which wiped out the `--secondary` fill and left the field reading as the primary
+   * one. An inset shadow paints above any background, so the fill is laid back over it from
+   * `--textarea-bg-current`, the fill this state paints, last in the list so the field edge stays
+   * on top. The text and caret keep the field's colour. The border is left to the state rules:
+   * autofill is not focus.
+   *
+   * The background-color transition is long enough that the user agent's colour never fades in
+   * behind the cover. box-shadow is left out of it, because the cover has to be there at once -
+   * transitioned, it would grow in from nothing with the highlight showing round it. */
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus,
+  &:-webkit-autofill:active,
+  &:autofill,
+  &:autofill:hover,
+  &:autofill:focus,
+  &:autofill:active {
+    box-shadow:
+      var(--rp-ring),
+      var(--rp-shadow),
+      0 0 0 1000px var(--textarea-bg-current) inset;
+    -webkit-text-fill-color: var(--rp-field-foreground, var(--rp-foreground));
+    caret-color: var(--rp-field-foreground, var(--rp-foreground));
+    transition:
+      var(--rp-motion) background-color 9999s ease-in-out 0s,
+      border-color 150ms var(--rp-ease-smooth);
   }
 }
 

@@ -14,12 +14,17 @@
   --rp-outline-style: none;
   outline-style: none;
 
-  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. */
+  /* The fill, per state. The `--secondary` variant re-points these and declares nothing else. Each
+   * state names the one it paints in `--input-group-bg-current` rather than in `background-color`;
+   * the control inside inherits it, and paints its autofill cover with it. It is a property of its
+   * own rather than `--input-group-bg` reassigned, because a caller's `--input-group-bg` would then
+   * pin every state. */
   --input-group-bg: var(--rp-field-background, var(--rp-default));
   --input-group-bg-hover: var(--rp-field-hover);
   --input-group-bg-focus: var(--rp-field-focus);
+  --input-group-bg-current: var(--input-group-bg);
 
-  background-color: var(--input-group-bg);
+  background-color: var(--input-group-bg-current);
   border-width: var(--rp-border-width-field);
   border-color: var(--rp-field-border);
 
@@ -47,7 +52,7 @@
   @media (hover: hover) {
     &:hover:not(:focus-within),
     &[data-hovered="true"]:not([data-focus-within="true"]) {
-      background-color: var(--input-group-bg-hover);
+      --input-group-bg-current: var(--input-group-bg-hover);
       border-color: var(--rp-field-border-hover);
     }
   }
@@ -69,7 +74,7 @@
       outline-offset: 0;
     }
     border-color: var(--rp-field-border-focus);
-    background-color: var(--input-group-bg-focus);
+    --input-group-bg-current: var(--input-group-bg-focus);
   }
 
   /* Invalid state */
@@ -98,7 +103,7 @@
         outline-color: Highlight;
       }
     }
-    background-color: var(--input-group-bg-focus);
+    --input-group-bg-current: var(--input-group-bg-focus);
     border-color: var(--rp-field-border-invalid);
   }
 
@@ -113,21 +118,6 @@
       border-color: GrayText;
     }
   }
-
-  /**
-   * Browser autofill state.
-   * The user-agent paints `:-webkit-autofill`/`:autofill` on the inner <input>
-   * element only, inside its content box. Because the inner input has its
-   * border-radius stripped on whichever side touches a prefix/suffix, the
-   * autofill highlight ends up as a sharp-cornered rectangle and the
-   * prefix/suffix slots receive no highlight at all. Lift the highlight
-   * onto the group so the rounded shell + prefix + suffix all share it.
-   */
-  &:has([data-slot="input-group-input"]:-webkit-autofill),
-  &:has([data-slot="input-group-input"]:autofill) {
-    background-color: var(--input-group-bg-focus);
-    border-color: var(--rp-field-border-focus);
-  }
 }
 
 .rp-input-group__input {
@@ -135,7 +125,10 @@
    * that unless told it may - so in a narrow field it pushes the suffix out past the edge. */
   min-width: 0px;
   flex: 1;
-  border-radius: 0;
+  /* Rounded like the shell, and squared below where a prefix or suffix meets it. The group does
+   * not clip its children, so a square outer corner would poke out past the shell's once the
+   * autofill cover paints it. */
+  border-radius: var(--rp-field-radius, calc(var(--rp-radius) * 0.75));
   border-style: var(--rp-border-style);
   border-width: 0px;
   background-color: transparent;
@@ -180,21 +173,42 @@
   }
 
   /**
-   * Neutralize the browser's per-input autofill paint so the inner <input>
-   * doesn't draw a sharp-cornered yellow rectangle. The unified highlight
-   * is applied to `.rp-input-group` above. Preserve the autofilled text and
-   * caret colors, and pin the background-color transition so the inset
-   * box-shadow trick doesn't flicker on state changes.
+   * Browser autofill paints only this control, under a background of its own the author cannot
+   * override. A transparent inset shadow let that paint through, and lifting the focus fill onto
+   * the group in its place swapped the `--secondary` fill for the primary one. The cover is now the
+   * group's own fill - `--input-group-bg-current`, inherited from `.rp-input-group`, so the prefix
+   * and suffix and the control stay one colour. The border stays on the group: autofill is not
+   * focus.
+   *
+   * Some browsers - Edge on Windows - paint an autofilled control as a native, square text field
+   * that ignores `border-radius`, over the shell's rounded corners and its focus ring. `appearance:
+   * none` drops that paint, and the clip below keeps whatever is left inside the shell's shape.
+   *
+   * The control fills the group's box, so an opaque cover would paint over the field edge the group
+   * draws as an inset shadow. The clip keeps it 1px - the edge's width in every theme - inside the
+   * shell, which shows the edge again; where the control meets a prefix or suffix, what the clip
+   * uncovers is the group's fill, the same colour as the cover, so no line appears there.
+   *
+   * box-shadow is not transitioned: the cover has to be there at once, or the highlight shows round
+   * it while it grows in from nothing.
    */
   &:-webkit-autofill,
   &:-webkit-autofill:hover,
   &:-webkit-autofill:focus,
   &:-webkit-autofill:active,
-  &:autofill {
-    -webkit-box-shadow: 0 0 0 1000px transparent inset;
-    box-shadow: 0 0 0 1000px transparent inset;
-    -webkit-text-fill-color: var(--rp-field-foreground);
-    caret-color: var(--rp-field-foreground);
+  &:autofill,
+  &:autofill:hover,
+  &:autofill:focus,
+  &:autofill:active {
+    -webkit-appearance: none;
+    appearance: none;
+    clip-path: inset(
+      1px round max(0px, calc(var(--rp-field-radius, calc(var(--rp-radius) * 0.75)) - 1px))
+    );
+    -webkit-box-shadow: 0 0 0 1000px var(--input-group-bg-current) inset;
+    box-shadow: 0 0 0 1000px var(--input-group-bg-current) inset;
+    -webkit-text-fill-color: var(--rp-field-foreground, var(--rp-foreground));
+    caret-color: var(--rp-field-foreground, var(--rp-foreground));
     transition: var(--rp-motion) background-color 9999s ease-in-out 0s;
   }
 }

@@ -24,7 +24,9 @@
       padding-inline-end: calc(var(--rp-spacing) * 7);
     }
 
-    /* Focus state (input.css only has focus-visible, but combo-box also needs focus) */
+    /* Focus state, keyed on `data-focus` as well as `:focus`, since the list box keeps focus while
+     * the input stays the one being edited. The fill is the input's own focus fill, so a variant's
+     * reaches here too. */
     &:focus,
     &[data-focus] {
       --rp-ring:
@@ -41,7 +43,28 @@
         outline-offset: 0;
       }
       border-color: var(--rp-field-border-focus);
-      background-color: var(--rp-field-focus);
+      --input-bg-current: var(--input-bg-focus);
+    }
+
+    /* The focus rule above outweighs the input's own autofill rule and replaces its box-shadow, so
+     * the cover goes with it unless it is laid back here - see input.css for what the cover is. */
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus,
+    &:-webkit-autofill:active,
+    &:autofill,
+    &:autofill:hover,
+    &:autofill:focus,
+    &:autofill:active {
+      box-shadow:
+        var(--rp-ring),
+        var(--rp-shadow),
+        0 0 0 1000px var(--input-bg-current) inset;
+      -webkit-text-fill-color: var(--rp-field-foreground, var(--rp-foreground));
+      caret-color: var(--rp-field-foreground, var(--rp-foreground));
+      transition:
+        var(--rp-motion) background-color 9999s ease-in-out 0s,
+        border-color 150ms var(--rp-ease-smooth);
     }
 
     /* Disabled state */

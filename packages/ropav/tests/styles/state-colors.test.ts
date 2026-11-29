@@ -35,10 +35,8 @@ const COLOR_PROPERTY =
  * A value with no colour of its own is not a colour a caller can be locked out of.
  *
  * `currentcolor` and `inherit` are the caller's own colour arriving by another route, and
- * `transparent` is the absence of paint — the autofill suppression every text field carries is
- * `0 0 0 1000px transparent inset`, and there is no theme in which it should be anything else.
- * The literal check is what keeps `color-mix(in oklab, transparent 50%, #f00)` out of the
- * exemption.
+ * `transparent` is the absence of paint, which there is no theme in which to retune. The literal
+ * check is what keeps `color-mix(in oklab, transparent 50%, #f00)` out of the exemption.
  */
 const LITERAL_COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(/i;
 const DEFERS_TO_CALLER = /\b(?:currentcolor|inherit|transparent)\b/i;
