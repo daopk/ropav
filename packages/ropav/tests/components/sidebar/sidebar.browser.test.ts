@@ -606,7 +606,13 @@ describe("the scroll region", () => {
 
     expect(content.scrollHeight).toBeLessThanOrEqual(content.clientHeight + 1);
     expect(content.hasAttribute("data-bottom-scroll")).toBe(false);
-    expect(getComputedStyle(content).maskImage).toBe("none");
+
+    // Where scroll timelines exist the region always carries the mask, and nothing scrolling
+    // leaves both of its fades at no depth at all, so there is nothing for it to hide.
+    const style = getComputedStyle(content);
+
+    expect(style.getPropertyValue("--scroll-shadow-start-fade").trim()).toBe("0px");
+    expect(style.getPropertyValue("--scroll-shadow-end-fade").trim()).toBe("0px");
   });
 
   it("fades at the edge with more nav beyond it", async () => {

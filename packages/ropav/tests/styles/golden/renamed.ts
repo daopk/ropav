@@ -43,6 +43,12 @@ export const RENAMED: Renamed = {
   ':is(.rp-menu-item)[data-has-submenu="true"]:has(.rp-menu-item__indicator--submenu)':
     ':is(.rp-menu-item)[data-has-submenu="true"]:has(.rp-menu-item__indicator)',
 
+  // Widened rather than moved: the scroll-driven fade reuses the mask, so automatic mode joins the
+  // edges that turn it on. Same declarations, and the first alternative builds the same element.
+  ':is(.rp-scroll-shadow--fade.rp-scroll-shadow--horizontal):where([data-left-scroll="true"], [data-right-scroll="true"], [data-left-right-scroll="true"], [data-scroll-shadow-mode="auto"])':
+    ':is(.rp-scroll-shadow--fade.rp-scroll-shadow--horizontal):where([data-left-scroll="true"], [data-right-scroll="true"], [data-left-right-scroll="true"])',
+  ':is(.rp-scroll-shadow--fade.rp-scroll-shadow--vertical):where([data-top-scroll="true"], [data-bottom-scroll="true"], [data-top-bottom-scroll="true"], [data-scroll-shadow-mode="auto"])':
+    ':is(.rp-scroll-shadow--fade.rp-scroll-shadow--vertical):where([data-top-scroll="true"], [data-bottom-scroll="true"], [data-top-bottom-scroll="true"])',
   // The same weighting, reaching the icon nested inside that rule.
   ':is(.rp-search-field .rp-search-field__clear-button) [data-slot="close-button-icon"]':
     ':is(.rp-search-field__clear-button) [data-slot="close-button-icon"]',

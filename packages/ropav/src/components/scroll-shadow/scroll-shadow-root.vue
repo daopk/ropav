@@ -42,7 +42,17 @@ const styles = computed(() =>
   }).base({ class: props.class }),
 );
 
-const style = computed(() => [{ "--scroll-shadow-size": `${props.size}px` }, props.style]);
+const style = computed(() => [
+  { "--scroll-shadow-offset": `${props.offset}px`, "--scroll-shadow-size": `${props.size}px` },
+  props.style,
+]);
+
+/**
+ * Where scroll timelines exist, automatic mode takes its fade from the scroll position in CSS, so
+ * it is right on the first paint. Controlled and disabled modes stay on the attributes, as the
+ * hook does for the same props.
+ */
+const mode = computed(() => (props.isEnabled && props.visibility === "auto" ? "auto" : "manual"));
 
 watch(
   [element, () => props.visibility, () => props.orientation],
@@ -77,6 +87,7 @@ defineExpose({ checkOverflow, element });
     ref="element"
     :class="styles"
     :data-orientation="props.orientation"
+    :data-scroll-shadow-mode="mode"
     :data-scroll-shadow-size="props.size"
     data-slot="scroll-shadow"
     :style="style"

@@ -96,6 +96,7 @@ export const CONFIGURATION_ATTRIBUTES = [
   "placement",
   "reduce-motion",
   "right-scroll",
+  "scroll-shadow-mode",
   "selection-mode",
   "side",
   "size",

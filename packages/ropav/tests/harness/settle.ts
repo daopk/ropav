@@ -25,14 +25,20 @@ import { nextTick } from "vue";
  *    on `::before`) or on a descendant, and an element's own animation list contains neither.
  * 3. **Skipping what cannot finish.** An animation set to repeat for ever has no `finished` to
  *    await — the blinking caret of a one-time-code field is one — so waiting on it would hang the
- *    test rather than settle it.
+ *    test rather than settle it. Nor does one driven by a scroll timeline: it tracks a position
+ *    rather than running out a duration, so it settles the moment it is created, and only
+ *    "finishes" if the scroller happens to sit at its end — a scroll shadow's fade is one.
  */
 export const settled = async (element: Element): Promise<void> => {
   await new Promise((resolve) => requestAnimationFrame(resolve));
 
   const ending = element
     .getAnimations({ subtree: true })
-    .filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+    .filter(
+      (animation) =>
+        animation.effect?.getTiming().iterations !== Infinity &&
+        !(animation.timeline instanceof ScrollTimeline),
+    );
 
   await Promise.allSettled(ending.map((animation) => animation.finished));
   await nextTick();

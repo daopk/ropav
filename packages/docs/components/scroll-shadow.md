@@ -43,6 +43,23 @@ edge — `top`, `both`, `none` — takes that over, for a box whose content is a
 should not flicker while it does. `on-visibility-change` reports what automatic detection settled
 on, and `is-enabled` stops that detection running at all.
 
+## Right from the first paint
+
+Where the browser has scroll timelines, automatic mode takes the fade from the scroll position in
+CSS: each edge's depth is animated by how far the box has scrolled, so the fade is right on the
+first frame, with nothing measured and nothing waited for, and it keeps up with the scroll on the
+compositor. Elsewhere, and whenever `visibility` names the edges, the fade comes from the edges the
+component measures, as before. The root says which with `data-scroll-shadow-mode`, `auto` or
+`manual`.
+
+Two things follow from doing it in CSS alone:
+
+- In automatic mode the box always carries a mask, even with nothing to scroll, so it is always a
+  stacking context and a containing block for `position: fixed` content inside it. Telling the two
+  cases apart would need the very measurement this avoids.
+- The fade is an `animation` in the components layer, so an animation utility on the box replaces
+  it and leaves no fade at all. Animate a wrapper instead.
+
 ## The fade is a mask
 
 The edges are cut out of the box rather than painted over it, so the effect works over any

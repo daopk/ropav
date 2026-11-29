@@ -3,6 +3,7 @@
   position: relative;
   --scroll-shadow-size: 40px;
   --scroll-shadow-scrollbar-size: 10px;
+  --scroll-shadow-offset: 0px;
 }
 
 /* Orientation: Vertical */
@@ -23,7 +24,15 @@
 
 /* Variant: Fade - Vertical */
 .rp-scroll-shadow--fade.rp-scroll-shadow--vertical {
-  &:where([data-top-scroll="true"], [data-bottom-scroll="true"], [data-top-bottom-scroll="true"]) {
+  /* `[data-scroll-shadow-mode="auto"]` lets the scroll-driven variant below reuse this mask. It
+   * paints only once `--scroll-linear-gradient` is set: an undefined variable makes `mask-image`
+   * invalid at computed-value time, which resolves to `none`. */
+  &:where(
+    [data-top-scroll="true"],
+    [data-bottom-scroll="true"],
+    [data-top-bottom-scroll="true"],
+    [data-scroll-shadow-mode="auto"]
+  ) {
     mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
     mask-position:
       left top,
@@ -59,7 +68,12 @@
 
 /* Variant: Fade - Horizontal */
 .rp-scroll-shadow--fade.rp-scroll-shadow--horizontal {
-  &:where([data-left-scroll="true"], [data-right-scroll="true"], [data-left-right-scroll="true"]) {
+  &:where(
+    [data-left-scroll="true"],
+    [data-right-scroll="true"],
+    [data-left-right-scroll="true"],
+    [data-scroll-shadow-mode="auto"]
+  ) {
     mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
     mask-position:
       left top,
@@ -109,4 +123,100 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
   --scroll-shadow-scrollbar-size: 0px;
+}
+
+/*
+ * Variant: Fade - scroll-driven.
+ *
+ * Where scroll timelines exist, the fade is read off the scroll position itself: each edge's fade
+ * is a registered length that a scroll timeline animates from 0 to the full size as the content
+ * leaves that edge. So it is right on the first paint, with nothing measured and no frame waited
+ * for. A container that does not overflow has an inactive timeline, which leaves both lengths at
+ * their 0px initial value and the mask with nothing to hide. The attribute-driven rules above stay
+ * as the fallback where there are no scroll timelines, and still serve controlled visibility, which
+ * the root marks `manual`.
+ *
+ * Two consequences of deriving the mask in CSS alone:
+ * - In `auto` mode the root always resolves a `mask-image`, even with nothing to scroll, so it is
+ *   always a stacking context and a containing block for fixed descendants. Gating that on overflow
+ *   would need a measurement, which is the flicker this exists to avoid.
+ * - The `animation` shorthand here lives in the components layer, so an animation utility on the
+ *   root replaces it and pins both fades at 0px, leaving no fade at all.
+ */
+@property --scroll-shadow-start-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-shadow-end-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes rp-scroll-shadow-start-fade {
+  from {
+    --scroll-shadow-start-fade: 0px;
+  }
+
+  to {
+    --scroll-shadow-start-fade: var(--scroll-shadow-size);
+  }
+}
+
+@keyframes rp-scroll-shadow-end-fade {
+  from {
+    --scroll-shadow-end-fade: var(--scroll-shadow-size);
+  }
+
+  to {
+    --scroll-shadow-end-fade: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll(self)) {
+  /* The root class is repeated so these outrank the attribute-driven gradients above on
+   * specificity, not on source order, which a reordering could break. */
+  .rp-scroll-shadow.rp-scroll-shadow--fade[data-scroll-shadow-mode="auto"] {
+    animation:
+      rp-scroll-shadow-start-fade linear both,
+      rp-scroll-shadow-end-fade linear both;
+    animation-range:
+      var(--scroll-shadow-offset) calc(var(--scroll-shadow-offset) + var(--scroll-shadow-size)),
+      calc(100% - var(--scroll-shadow-size) - var(--scroll-shadow-offset))
+        calc(100% - var(--scroll-shadow-offset));
+  }
+
+  /* These also outrank the shorthand above, which resets `animation-timeline` to `auto`, so the
+   * timeline survives whichever comes first. */
+  .rp-scroll-shadow.rp-scroll-shadow--fade.rp-scroll-shadow--vertical[data-scroll-shadow-mode="auto"] {
+    animation-timeline: scroll(self block), scroll(self block);
+    --scroll-linear-gradient:
+      180deg, transparent 0, #000 var(--scroll-shadow-start-fade),
+      #000 calc(100% - var(--scroll-shadow-end-fade)), transparent 100%;
+  }
+
+  .rp-scroll-shadow.rp-scroll-shadow--fade.rp-scroll-shadow--horizontal[data-scroll-shadow-mode="auto"] {
+    animation-timeline: scroll(self inline), scroll(self inline);
+    --scroll-linear-gradient:
+      90deg, transparent 0, #000 var(--scroll-shadow-start-fade),
+      #000 calc(100% - var(--scroll-shadow-end-fade)), transparent 100%;
+
+    /* Inline progress starts at the right edge in RTL, so the gradient turns the other way. */
+    &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+      --scroll-linear-gradient:
+        270deg, transparent 0, #000 var(--scroll-shadow-start-fade),
+        #000 calc(100% - var(--scroll-shadow-end-fade)), transparent 100%;
+    }
+  }
+
+  /* A timeline that goes inactive after it was active (content that overflowed, was scrolled,
+   * then shrank to fit) keeps its last fade in Chromium and WebKit instead of returning to 0px.
+   * Once the hook has measured no overflow, the animation goes, and both fades with it. The first
+   * paint carries no measured attributes, so it still needs no measurement. */
+  .rp-scroll-shadow.rp-scroll-shadow--fade.rp-scroll-shadow--vertical[data-scroll-shadow-mode="auto"][data-top-scroll="false"][data-bottom-scroll="false"],
+  .rp-scroll-shadow.rp-scroll-shadow--fade.rp-scroll-shadow--horizontal[data-scroll-shadow-mode="auto"][data-left-scroll="false"][data-right-scroll="false"] {
+    animation: none;
+  }
 }

@@ -98,6 +98,29 @@ export const Orientation: Story = {
   }),
 };
 
+/**
+ * Right to left, the horizontal fade starts at the right edge. Where scroll timelines exist the
+ * gradient is turned to match in CSS; elsewhere the measured `left`/`right` edges are logical and
+ * flip the same way.
+ */
+export const RightToLeft: Story = {
+  render: () => ({
+    components,
+    template: `
+      <Card class="w-[420px] p-0" dir="rtl">
+        <ScrollShadow class="p-4" orientation="horizontal">
+          <div class="flex w-max gap-4">
+            <Card v-for="index in 10" :key="index" class="min-w-[180px] p-4" variant="transparent">
+              <CardTitle class="text-sm">بطاقة {{ index }}</CardTitle>
+              <CardDescription class="text-xs">اليوم، 6:30 مساءً</CardDescription>
+            </Card>
+          </div>
+        </ScrollShadow>
+      </Card>
+    `,
+  }),
+};
+
 export const HideScrollBar: Story = {
   render: () => ({
     components,

@@ -37,8 +37,13 @@ export const capture = (doc: Document, view: Window): Report => {
   /*
    * An animation in flight reports the value it is passing through, so a spinner would snapshot a
    * different `rotate` on every run. Pausing at the start reads the state the rules describe.
+   *
+   * One driven by a scroll timeline is left alone: its value follows the scroll position, which is
+   * already the same on every run, and it takes no time to be pinned to — `currentTime = 0` throws.
    */
   for (const animation of doc.getAnimations()) {
+    if (animation.timeline instanceof ScrollTimeline) continue;
+
     animation.pause();
     animation.currentTime = 0;
   }
