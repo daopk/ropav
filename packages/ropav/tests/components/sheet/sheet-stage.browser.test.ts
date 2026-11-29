@@ -48,6 +48,30 @@ const swipeTo = (position: number, axis: "x" | "y" = "y") => {
   });
 };
 
+/**
+ * Waits for the stage to come to rest: no eased release from the handle running, and the same
+ * scroll position for several frames in a row. Waited on rather than timed, since a smooth scroll
+ * on a loaded machine, or in another engine, can outlast any fixed wait.
+ */
+const still = async (frames = 5) => {
+  const scroller = slot("sheet-scroller")!;
+  const read = () => `${scroller.scrollLeft} ${scroller.scrollTop}`;
+  const started = performance.now();
+  let last = read();
+  let same = 0;
+
+  while (same < frames) {
+    if (performance.now() - started > 3000) throw new Error("The sheet never came to rest.");
+
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    const now = read();
+
+    same = now === last && !scroller.hasAttribute("data-handle-dragging") ? same + 1 : 0;
+    last = now;
+  }
+};
+
 afterEach(() => {
   while (mounted.length > 0) {
     try {
@@ -293,6 +317,37 @@ describe("Sheet stage (browser)", () => {
       expect(changes).toEqual([true, false]);
     });
 
+    it.each([
+      ["top", 0, -1],
+      ["left", -1, 0],
+      ["right", 1, 0],
+    ] as const)("drags a %s sheet out by its handle and closes it", async (placement, x, y) => {
+      const { changes } = await open({ placement, withHandle: true });
+      const handle = slot("sheet-handle")!;
+      const box = handle.getBoundingClientRect();
+      const dialog = rect("sheet-dialog");
+      // Most of the way out along its own axis, slowly, so the distance closes it, not a flick.
+      const distance = (y === 0 ? dialog.width : dialog.height) * 0.6;
+      const init = { bubbles: true, button: 0, buttons: 1, pointerId: 1, pointerType: "mouse" };
+      const at = (share: number) => ({
+        clientX: box.left + box.width / 2 + x * distance * share,
+        clientY: box.top + box.height / 2 + y * distance * share,
+      });
+
+      handle.dispatchEvent(new PointerEvent("pointerdown", { ...init, ...at(0) }));
+
+      for (let step = 1; step <= 10; step++) {
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        handle.dispatchEvent(new PointerEvent("pointermove", { ...init, ...at(step / 10) }));
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      handle.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0, ...at(1) }));
+      await gone();
+
+      expect(changes).toEqual([true, false]);
+    });
+
     it("sends the sheet back to rest when dragged the other way", async () => {
       await open({ withHandle: true });
 
@@ -303,7 +358,7 @@ describe("Sheet stage (browser)", () => {
         sourcePosition: { x: box.width / 2, y: box.height - 2 },
         targetPosition: { x: box.width / 2, y: 2 },
       });
-      await new Promise((resolve) => setTimeout(resolve, 700));
+      await still();
 
       expect(slot("sheet-overlay")).not.toBeNull();
       expect(rect("sheet-dialog").bottom).toBeCloseTo(innerHeight, 0);
@@ -327,8 +382,6 @@ describe("Sheet stage (browser)", () => {
         await new Promise((resolve) => requestAnimationFrame(resolve));
       }
     };
-
-    const settled = () => new Promise((resolve) => setTimeout(resolve, 700));
 
     /**
      * A pointer drag on the handle. Slow is a drag of events far enough apart, held still before
@@ -394,7 +447,8 @@ describe("Sheet stage (browser)", () => {
 
       // Most of the way from the first point to the second, then left to the browser.
       scroller.scrollTo({ top: scroller.scrollTop + (355 - 148) * 0.8 });
-      await settled();
+      await expect.poll(() => showing(), { timeout: 3000 }).toBeCloseTo(355, 0);
+      await still();
 
       expect(showing()).toBeCloseTo(355, 0);
       expect(slot("sheet-overlay")).not.toBeNull();
@@ -422,7 +476,7 @@ describe("Sheet stage (browser)", () => {
 
       // Up from 148px to 300px showing: nearer 355 than 148 or the whole sheet.
       await dragHandle(-(300 - 148), "slow");
-      await settled();
+      await still();
 
       expect(showing()).toBeCloseTo(355, 0);
       expect(slot("sheet-scroller")).not.toHaveAttribute("data-handle-dragging");
@@ -480,7 +534,7 @@ describe("Sheet stage (browser)", () => {
 
       // A short, fast pull up: nearer 148 than 355, but a flick goes on to the next.
       await dragHandle(-40, "fast");
-      await settled();
+      await still();
 
       expect(showing()).toBeCloseTo(355, 0);
     });
@@ -490,7 +544,7 @@ describe("Sheet stage (browser)", () => {
 
       // The flick's pull, but held: whatever speed it had is gone by the time it is let go.
       await dragHandle(-40, "held");
-      await settled();
+      await still();
 
       expect(showing()).toBeCloseTo(148, 0);
     });
@@ -596,7 +650,7 @@ describe("Sheet stage (browser)", () => {
       expect(rect("sheet-dialog").height / 2).toBeLessThan(120);
 
       // Still there once it has settled into its clamped geometry, which shortens the scroll range.
-      await settled();
+      await still();
 
       expect(showing()).toBeCloseTo(120, 0);
     });
@@ -611,7 +665,7 @@ describe("Sheet stage (browser)", () => {
       expect(showing()).toBeCloseTo(120, 0);
 
       swipeTo(0);
-      await settled();
+      await still();
 
       expect(showing()).toBeCloseTo(120, 0);
       expect(changes).toEqual([true]);
@@ -620,7 +674,10 @@ describe("Sheet stage (browser)", () => {
       const scroller = slot("sheet-scroller")!;
 
       swipeTo(scroller.scrollTop + rect("sheet-dialog").height / 2 - 120);
-      await settled();
+      await expect
+        .poll(() => showing(), { timeout: 3000 })
+        .toBeCloseTo(rect("sheet-dialog").height / 2, 0);
+      await still();
 
       expect(showing()).toBeCloseTo(rect("sheet-dialog").height / 2, 0);
 

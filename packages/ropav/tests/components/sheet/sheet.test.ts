@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import { SheetNestedRoot } from "@/components/sheet";
+import { useOverlayTriggerState } from "@/composables/use-overlay-trigger-state";
+
+import { withScope } from "../../harness/scope";
 
 import SheetFixture from "./fixtures.vue";
 
@@ -166,6 +169,34 @@ describe("Sheet", () => {
 
     expect(slot("sheet-dialog")).toBeNull();
   });
+  it("follows an open state held outside, and reports back to it", async () => {
+    const [state, dispose] = withScope(() => useOverlayTriggerState());
+
+    try {
+      render({ state });
+      await settle();
+
+      expect(slot("sheet-dialog")).toBeNull();
+
+      state.open();
+      await settle();
+
+      expect(slot("sheet-dialog")).not.toBeNull();
+
+      press(slot("sheet-close-trigger")!);
+      await settle();
+
+      expect(state.isOpen.value).toBe(false);
+
+      press(document.body.querySelector('[data-slot="sheet-trigger"]')!);
+      await settle();
+
+      expect(state.isOpen.value).toBe(true);
+    } finally {
+      dispose();
+    }
+  });
+
   it("refuses to render a nested root outside another sheet", () => {
     expect(() => renderVapor(SheetNestedRoot)).toThrow(
       "`SheetNestedRoot` must be placed inside another sheet.",

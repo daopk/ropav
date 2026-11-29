@@ -78,6 +78,7 @@ const emit = defineEmits<{ openChange: [isOpen: boolean] }>();
       :is-open="props.isOpen"
       :placement="props.placement"
       :snap-points="props.snapPoints"
+      :state="props.state"
       @open-change="emit('openChange', $event)"
     >
       <SheetTrigger>Open sheet</SheetTrigger>

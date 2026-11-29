@@ -40,8 +40,23 @@ const openSheet = async (trigger: string, name: string) => {
   await userEvent.click(button(trigger));
   await expect.poll(() => overlay(name), { timeout: 3000 }).not.toBeNull();
   await expect.poll(() => overlay(name)!.dataset["entering"], { timeout: 3000 }).toBe(undefined);
-  // The step back follows the scroll that brought this one in; let it come to rest.
-  await new Promise((resolve) => setTimeout(resolve, 100));
+  // The step back follows the scroll that brought this one in, so it is done once that has come
+  // to rest: the same position for a few frames in a row.
+  const scroller = overlay(name)!.querySelector<HTMLElement>('[data-slot="sheet-scroller"]')!;
+  let last = -1;
+  let same = 0;
+
+  await expect
+    .poll(
+      () => {
+        same = scroller.scrollTop === last ? same + 1 : 0;
+        last = scroller.scrollTop;
+
+        return same >= 3;
+      },
+      { interval: 16, timeout: 3000 },
+    )
+    .toBe(true);
 };
 
 const width = (name: string) => dialog(name)!.getBoundingClientRect().width;
