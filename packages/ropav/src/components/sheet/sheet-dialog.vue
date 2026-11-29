@@ -104,6 +104,18 @@ const onFocusin = (event: FocusEvent) => {
   void nextFrame().then(() => {
     if (!scroller.isConnected || overlay.isExpanded.value) return;
 
+    // A control far down the body is brought into it too. The body only scrolls once the sheet is
+    // drawn out, and Chromium scrolls it on focus anyway while WebKit leaves it where it was.
+    const body = target.closest<HTMLElement>('[data-slot="sheet-body"]');
+
+    if (body && dialog.contains(body)) {
+      const bodyBox = body.getBoundingClientRect();
+      const targetBox = target.getBoundingClientRect();
+
+      if (targetBox.bottom > bodyBox.bottom) body.scrollTop += targetBox.bottom - bodyBox.bottom;
+      else if (targetBox.top < bodyBox.top) body.scrollTop -= bodyBox.top - targetBox.top;
+    }
+
     const stageBox = stage.getBoundingClientRect();
     const current = axis === "y" ? scroller.scrollTop : scroller.scrollLeft;
 
