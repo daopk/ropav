@@ -388,10 +388,13 @@ describe("Sheet stage (browser)", () => {
       const scroller = slot("sheet-scroller")!;
 
       swipeTo(scroller.scrollHeight);
-      await settled();
+      // Waited on rather than timed: a smooth scroll on a loaded machine can outlast any fixed wait.
+      await expect
+        .poll(() => slot("sheet-content")?.dataset["expanded"], { timeout: 3000 })
+        .toBe("true");
+      await frames();
 
       expect(showing()).toBeCloseTo(rect("sheet-dialog").height, 0);
-      expect(slot("sheet-content")).toHaveAttribute("data-expanded", "true");
       expect(getComputedStyle(slot("sheet-body")!).overflowY).toBe("auto");
       expect(Number(getComputedStyle(slot("sheet-backdrop")!).opacity)).toBeCloseTo(1, 1);
     });
