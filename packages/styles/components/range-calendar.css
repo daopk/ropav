@@ -48,7 +48,7 @@
 
   .rp-range-calendar__grid-header {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     width: 100%;
 
     & > tr {
@@ -58,7 +58,7 @@
 
   .rp-range-calendar__grid-body {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     margin-top: var(--rp-spacing);
     width: 100%;
 
@@ -179,7 +179,11 @@
 .rp-range-calendar__grid {
   /* Override table display with CSS Grid for easier customization */
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  /* `1fr` alone is `minmax(auto, 1fr)`, so a column grows to its widest content, and a long
+   * weekday name - pt-PT spells Sunday "domingo" - would widen its own column past the others.
+   * A zero floor keeps all seven equal, whatever `weekdayStyle` asks for. The two grids below
+   * repeat it for the same reason. */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   width: 100%;
 
   &[aria-readonly="true"] {
@@ -219,10 +223,15 @@
 }
 
 .rp-range-calendar__header-cell {
-  /* Header cell (th - weekday names) styles */
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  /* Header cell (th - weekday names) styles. A block rather than a flex box, because an ellipsis
+   * only truncates text in a block, and a name wider than its column should be cut short rather
+   * than run into the next one. */
+  display: block;
+  min-width: 0px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
   padding-bottom: calc(var(--rp-spacing) * 2);
   font-size: var(--rp-text-xs);
   line-height: var(--rp-leading, var(--rp-text-xs--line-height));

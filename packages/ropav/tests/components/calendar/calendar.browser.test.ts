@@ -303,4 +303,29 @@ describe("Calendar (browser)", () => {
       expect(document.activeElement?.getAttribute("data-year")).toBe("2026");
     });
   });
+
+  describe("the weekday header", () => {
+    /*
+     * A grid track sized `1fr` grows to its widest content, so a locale whose weekday names are
+     * long - pt-PT spells them out in full - used to widen the column under the longest one and
+     * push the rest of the month off the grid's lines.
+     */
+    it("keeps every column the same width, however long the weekday names are", async () => {
+      const result = mount({ locale: "pt-PT", weekdayStyle: "long" });
+
+      await settled(result.container);
+
+      const headers = [
+        ...result.container.querySelectorAll<HTMLElement>("[data-slot='calendar-header-cell']"),
+      ];
+      const widths = headers.map((header) => header.getBoundingClientRect().width);
+      const grid = result.container.querySelector<HTMLElement>("[data-slot='calendar-grid']")!;
+
+      expect(headers).toHaveLength(7);
+      for (const width of widths) expect(width).toBeCloseTo(widths[0]!, 1);
+      expect(widths[0]! * 7).toBeLessThanOrEqual(grid.getBoundingClientRect().width + 0.5);
+      // The names really are wider than their columns, so the ellipsis is what is holding them.
+      expect(headers.some((header) => header.scrollWidth > header.clientWidth)).toBe(true);
+    });
+  });
 });
