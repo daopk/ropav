@@ -1,7 +1,7 @@
 import { expectNoA11yViolations } from "@ropav/testing/helpers/a11y";
 import { renderVapor } from "@ropav/testing/helpers/vue";
-import { afterEach, describe, expect, it } from "vitest";
-import { cdp, userEvent } from "vitest/browser";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { cdp, page, userEvent } from "vitest/browser";
 import { nextTick } from "vue";
 
 import { settled } from "../../harness/settle";
@@ -175,6 +175,55 @@ describe("Dropdown (browser)", () => {
 
       expect(rect.right).toBeLessThanOrEqual(window.innerWidth);
       expect(rect.left).toBeGreaterThanOrEqual(0);
+
+      result.unmount();
+    });
+  });
+
+  describe("on a narrow screen", () => {
+    let initial = { height: 0, width: 0 };
+
+    beforeAll(() => {
+      initial = { height: innerHeight, width: innerWidth };
+    });
+
+    afterAll(async () => {
+      // The viewport belongs to the page, and the page outlives this file.
+      await page.viewport(initial.width, initial.height);
+    });
+
+    /*
+     * The cap used to be `48svw`, which on a phone sits under the 220px floor, so the floor only
+     * held from 48rem up and a menu on a phone was squeezed to 180px.
+     */
+    it("keeps its floor on a phone", async () => {
+      await page.viewport(375, initial.height);
+
+      const result = render();
+
+      place(result);
+
+      const rect = measure(await open(result));
+
+      expect(rect.width).toBeGreaterThanOrEqual(220);
+      expect(rect.right).toBeLessThanOrEqual(innerWidth);
+
+      result.unmount();
+    });
+
+    it("gives the floor up rather than overflow a screen narrower than it", async () => {
+      await page.viewport(240, initial.height);
+
+      const result = render();
+
+      place(result);
+
+      const rect = measure(await open(result));
+
+      // The screen less a 1rem margin each side.
+      expect(rect.width).toBeLessThanOrEqual(240 - 32);
+      expect(rect.left).toBeGreaterThanOrEqual(0);
+      expect(rect.right).toBeLessThanOrEqual(innerWidth);
 
       result.unmount();
     });
