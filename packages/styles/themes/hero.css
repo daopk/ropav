@@ -146,6 +146,11 @@
 
     --rp-field-edge: 0 0 0 1px
       color-mix(in oklab, var(--rp-field-foreground, var(--rp-foreground)) 18%, transparent) inset;
+    --rp-control-line: color-mix(
+      in oklab,
+      var(--rp-field-foreground, var(--rp-foreground)) 48%,
+      transparent
+    );
     --rp-field-hover: color-mix(
       in oklab,
       var(--rp-field-background, var(--rp-default)) 90%,
@@ -315,6 +320,11 @@
 
     --rp-field-edge: 0 0 0 1px
       color-mix(in oklab, var(--rp-field-foreground, var(--rp-foreground)) 12%, transparent) inset;
+    --rp-control-line: color-mix(
+      in oklab,
+      var(--rp-field-foreground, var(--rp-foreground)) 38%,
+      transparent
+    );
     --rp-field-hover: color-mix(
       in oklab,
       var(--rp-field-background, var(--rp-default)) 90%,

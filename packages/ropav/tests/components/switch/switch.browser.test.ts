@@ -156,12 +156,12 @@ describe("Switch (browser)", () => {
   });
 
   it("sizes the control and the thumb at every size, and indents the help text past the track", async () => {
-    // Twice as wide as it is tall, and a thumb 2px clear of it above and below at 1.375:1.
+    // Twice as wide as it is tall, and a round thumb 2px clear of it above and below.
     const sizes = [
-      { control: { height: 12, width: 24 }, size: "xs", thumb: { height: 8, width: 11 } },
-      { control: { height: 16, width: 32 }, size: "sm", thumb: { height: 12, width: 16.5 } },
-      { control: { height: 20, width: 40 }, size: "md", thumb: { height: 16, width: 22 } },
-      { control: { height: 24, width: 48 }, size: "lg", thumb: { height: 20, width: 27.5 } },
+      { control: { height: 12, width: 24 }, size: "xs", thumb: { height: 8, width: 8 } },
+      { control: { height: 16, width: 32 }, size: "sm", thumb: { height: 12, width: 12 } },
+      { control: { height: 20, width: 40 }, size: "md", thumb: { height: 16, width: 16 } },
+      { control: { height: 24, width: 48 }, size: "lg", thumb: { height: 20, width: 20 } },
     ] as const;
 
     for (const { control, size, thumb } of sizes) {

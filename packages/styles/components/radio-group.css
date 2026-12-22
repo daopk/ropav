@@ -6,7 +6,7 @@
   /* Default orientation */
   &[data-orientation="vertical"] {
     [data-slot="radio"] {
-      margin-top: calc(var(--rp-spacing) * 4);
+      margin-top: calc(var(--rp-spacing) * 3);
     }
   }
 
@@ -23,7 +23,7 @@
 }
 
 .rp-radio-group--secondary .rp-radio__control {
-  --rp-shadow: 0 0 #0000;
+  --rp-shadow: var(--radio-control-edge);
   box-shadow: var(--rp-ring), var(--rp-shadow);
   background-color: var(--radio-control-bg);
 

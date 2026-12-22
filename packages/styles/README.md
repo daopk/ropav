@@ -255,7 +255,7 @@ A theme only needs to carry colours. Everything keyed on neither the palette nor
 
 Base colors (`--rp-background`, `--rp-surface`, `--rp-overlay`, `--rp-muted`), interactive and status colors
 (`--rp-accent`, `--rp-success`, `--rp-warning`, `--rp-danger`, each with a `-foreground` and a derived `-hover` and
-`-soft`), form fields (`--rp-field-background`, `--rp-field-border`, `--rp-field-radius`, …), layout knobs
+`-soft`), form fields (`--rp-field-background`, `--rp-field-border`, `--rp-field-radius`, …), the line small controls are drawn with (`--rp-control-line`), layout knobs
 (`--rp-spacing`, `--rp-border-width`, `--rp-radius`, `--rp-component-radius`, `--rp-overlay-radius`, `--rp-focus-ring-offset`,
 `--rp-cursor-interactive`), the scrollbar set, and shadows.
 

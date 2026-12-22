@@ -14,6 +14,17 @@
   line-height: var(--rp-leading, var(--rp-text-base--line-height));
   font-weight: var(--rp-font-weight-medium);
   color: var(--rp-foreground);
+
+  /* A legend is laid out by the fieldset's border rather than by its flex column, so the gap above
+   * never reaches it and it has to bring its own. */
+  &:not(:last-child) {
+    margin-block-end: calc(var(--rp-spacing) * 4);
+  }
+
+  /* A description belongs to the legend, and the column's gap follows it. */
+  &:has(+ [data-slot="description"]) {
+    margin-block-end: 0;
+  }
 }
 
 .rp-fieldset__field_group {

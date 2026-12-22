@@ -34,6 +34,17 @@ back out of its padding — so an input, a select or a search field stays at 28,
 level with a button of the same size. Set it on `:root`: it is read there, so a `data-theme`
 subtree that sets its own leaves the fields under it as they were.
 
+A checkbox, a radio and a switch that is off are drawn with a line of their own, `--rp-control-line`.
+They are small and carry no text, so it is mixed to clear 3:1 against a card and against the page.
+Declare it in a theme of your own, mixed from that theme's foreground, because one left out keeps
+the line the default theme mixed from its own:
+
+```css
+[data-theme="ocean"] {
+  --rp-control-line: color-mix(in oklab, var(--rp-field-foreground) 48%, transparent);
+}
+```
+
 ## Corners
 
 Three tokens round the library, and which one a component reads decides what it lines up with.

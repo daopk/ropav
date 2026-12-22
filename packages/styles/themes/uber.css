@@ -171,6 +171,11 @@
       var(--rp-background) 92%,
       var(--rp-foreground) 8%
     );
+    --rp-control-line: color-mix(
+      in oklab,
+      var(--rp-field-foreground, var(--rp-foreground)) 48%,
+      transparent
+    );
     --rp-state-layer: color-mix(in oklab, var(--rp-surface-foreground) 9%, transparent);
   }
 
@@ -322,6 +327,11 @@
       in oklab,
       var(--rp-background) 92%,
       var(--rp-foreground) 8%
+    );
+    --rp-control-line: color-mix(
+      in oklab,
+      var(--rp-field-foreground, var(--rp-foreground)) 38%,
+      transparent
     );
     --rp-state-layer: color-mix(in oklab, var(--rp-surface-foreground) 7%, transparent);
   }

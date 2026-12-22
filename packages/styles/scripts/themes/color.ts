@@ -746,6 +746,7 @@ export function getDerivedColorFormulas(
   const [softPct, softHoverPct] = isLight ? ["15%", "20%"] : ["12%", "16%"];
   const statePct = isLight ? "9%" : "7%";
   const edgePct = isLight ? "18%" : "12%";
+  const linePct = isLight ? "48%" : "38%";
 
   const vibrantSoftFg = "color-mix(in oklab, var(--VAR) 92%, var(--rp-foreground) 8%)";
   const sfFg = (colorVar: string, accessibleFormula: string) =>
@@ -771,6 +772,7 @@ export function getDerivedColorFormulas(
       "color-mix(in oklab, var(--rp-surface) 78%, var(--rp-surface-foreground) 22%)",
     "--rp-border-tertiary":
       "color-mix(in oklab, var(--rp-surface) 66%, var(--rp-surface-foreground) 34%)",
+    "--rp-control-line": `color-mix(in oklab, var(--rp-field-foreground, var(--rp-foreground)) ${linePct}, transparent)`,
     "--rp-danger-hover":
       "color-mix(in oklab, var(--rp-danger) 90%, var(--rp-danger-foreground) 10%)",
     "--rp-danger-soft": "color-mix(in oklab, var(--rp-danger) 15%, transparent)",

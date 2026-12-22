@@ -17,5 +17,5 @@
 .rp-tag-group [data-slot="description"],
 .rp-tag-group [slot="errorMessage"],
 .rp-tag-group [data-slot="error-message"] {
-  padding: var(--rp-spacing);
+  padding-block: var(--rp-spacing);
 }

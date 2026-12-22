@@ -18,11 +18,18 @@
   /* How far the thumb stands inside the track, at either end and above and below it. */
   --switch-inset: calc(var(--rp-spacing) * 0.5);
   /* Between the track and the label, which is also how far past the track the help text starts. */
-  --switch-gap: calc(var(--rp-spacing) * 3);
+  --switch-gap: calc(var(--rp-spacing) * 2);
+  /* The track's corners and the thumb's. A pill whatever the theme's corners are, because the
+   * shape is what says this slides; a theme that wants it square repoints this. */
+  --switch-radius: calc(infinity * 1px);
 
   /* Default tokens for switch control states */
-  --switch-control-bg: var(--rp-default);
-  --switch-control-bg-hover: color-mix(in oklab, var(--switch-control-bg), transparent 20%);
+  --switch-control-bg: var(--rp-control-line);
+  --switch-control-bg-hover: color-mix(
+    in oklab,
+    var(--switch-control-bg) 85%,
+    var(--rp-foreground)
+  );
   --switch-control-bg-pressed: var(--switch-control-bg-hover);
   --switch-control-bg-checked: var(--rp-accent);
   --switch-control-bg-checked-hover: var(--rp-accent-hover);
@@ -74,18 +81,6 @@
     line-height: var(--rp-leading, var(--rp-text-xs--line-height));
     color: var(--rp-muted);
   }
-
-  /* Disabled + Selected state */
-  &:disabled[aria-checked="true"],
-  &:disabled[data-selected="true"],
-  &[data-disabled="true"][aria-checked="true"],
-  &[data-disabled="true"][data-selected="true"],
-  &[aria-disabled="true"][aria-checked="true"],
-  &[aria-disabled="true"][data-selected="true"] {
-    .rp-switch__thumb {
-      opacity: 0.4;
-    }
-  }
 }
 
 /* Size variants - default is medium */
@@ -113,7 +108,7 @@
   align-items: center;
   overflow: hidden;
 
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: var(--switch-radius);
   height: var(--switch-size);
   width: calc(var(--switch-size) * 2);
 
@@ -205,7 +200,7 @@
   gap: var(--switch-gap);
   font-size: var(--rp-text-sm);
   line-height: var(--rp-leading, var(--rp-text-sm--line-height));
-  font-weight: var(--rp-font-weight-medium);
+  font-weight: var(--rp-font-weight-normal);
   color: var(--rp-foreground);
   --rp-outline-style: none;
   outline-style: none;
@@ -216,9 +211,9 @@
 
 /* Switch thumb */
 .rp-switch__thumb {
-  /* Clear of the track by the inset above and below, at the 1.375:1 it keeps at every size. */
+  /* Clear of the track by the inset above and below, and as wide as it is tall. */
   --switch-thumb-height: calc(var(--switch-size) - var(--switch-inset) * 2);
-  --switch-thumb-width: calc(var(--switch-thumb-height) * 1.375);
+  --switch-thumb-width: var(--switch-thumb-height);
 
   /* The margin holds the inset at the start, and the checked state slides the thumb the rest of
    * the way by its own inline offset rather than by a larger margin. A relative offset moves the
@@ -237,11 +232,13 @@
   --rp-shadow: var(--rp-field-shadow);
   box-shadow: var(--rp-ring), var(--rp-shadow);
 
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: var(--switch-radius);
 
   --switch-thumb-bg: var(--rp-white);
   --switch-thumb-bg-selected: var(--rp-accent-foreground);
-  --switch-thumb-bg-disabled: color-mix(in oklab, var(--rp-default-foreground) 20%, transparent);
+  /* The root dims the track and the thumb together, so the thumb keeps its own fill: dimmed again
+   * on its own it sinks into the track, and where it stands is the only thing that says on or off. */
+  --switch-thumb-bg-disabled: var(--switch-thumb-bg);
 
   background-color: var(--switch-thumb-bg);
   height: var(--switch-thumb-height);
@@ -290,7 +287,7 @@
 .rp-switch__label {
   font-size: var(--rp-text-base);
   line-height: var(--rp-leading, var(--rp-text-base--line-height));
-  font-weight: var(--rp-font-weight-medium);
+  font-weight: var(--rp-font-weight-normal);
   color: var(--rp-foreground);
 }
 
@@ -301,6 +298,7 @@
 
 .rp-switch__content [data-slot="label"] {
   cursor: var(--rp-cursor-interactive);
+  font-weight: var(--rp-font-weight-normal);
 }
 
 .rp-switch [data-slot="description"] {

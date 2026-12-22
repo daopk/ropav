@@ -26,8 +26,10 @@
     user-select: none;
   }
 
+  /* An option reads lighter than the label over the group, which is the one naming the question. */
   .rp-radio__content [data-slot="label"] {
     cursor: var(--rp-cursor-interactive);
+    font-weight: var(--rp-font-weight-normal);
   }
 
   /* Field-level help text (siblings of the button), indented to align under the label */
@@ -36,7 +38,7 @@
     width: 100%;
     min-width: 0px;
     cursor: default;
-    padding-inline-start: calc(var(--rp-spacing) * 7);
+    padding-inline-start: calc(var(--rp-spacing) * 6);
     font-size: var(--rp-text-xs);
     line-height: var(--rp-leading, var(--rp-text-xs--line-height));
     text-wrap: wrap;
@@ -77,10 +79,10 @@
   display: inline-flex;
   cursor: inherit;
   align-items: center;
-  gap: calc(var(--rp-spacing) * 3);
+  gap: calc(var(--rp-spacing) * 2);
   font-size: var(--rp-text-sm);
   line-height: var(--rp-leading, var(--rp-text-sm--line-height));
-  font-weight: var(--rp-font-weight-medium);
+  font-weight: var(--rp-font-weight-normal);
   color: var(--rp-foreground);
   --rp-outline-style: none;
   outline-style: none;
@@ -107,7 +109,10 @@
   border-width: var(--rp-border-width-field);
   border-color: var(--rp-field-border, var(--rp-border));
   background-color: var(--rp-field-background, var(--rp-default));
-  --rp-shadow: var(--rp-field-edge), var(--rp-field-shadow);
+  /* Kept as an inset line in every state, transparent where the fill draws the shape instead, so
+   * it fades as the fill arrives. Dropped outright it would leave the box bare for the first frames. */
+  --radio-control-edge: 0 0 0 1px var(--rp-control-line) inset;
+  --rp-shadow: var(--radio-control-edge), var(--rp-field-shadow);
   box-shadow: var(--rp-ring), var(--rp-shadow);
   --rp-outline-style: none;
   outline-style: none;
@@ -116,6 +121,7 @@
   transition:
     var(--rp-motion) background-color 200ms var(--rp-ease-out),
     border-color 200ms var(--rp-ease-out),
+    box-shadow 200ms var(--rp-ease-out),
     transform 100ms var(--rp-ease-out);
 
   cursor: var(--rp-cursor-interactive);
@@ -169,6 +175,7 @@
   .rp-radio[data-selected] &,
   .rp-radio:has([data-slot="radio-content"][aria-checked="true"]) &,
   .rp-radio:has(input:checked) & {
+    --radio-control-edge: 0 0 0 1px transparent inset;
     border-color: transparent;
     background-color: var(--rp-accent);
   }
@@ -184,6 +191,7 @@
   /* Invalid */
   .rp-radio[data-invalid="true"] &,
   .rp-radio[aria-invalid="true"] & {
+    --radio-control-edge: 0 0 0 1px transparent inset;
     outline-style: var(--rp-outline-style);
     outline-width: 1px;
     outline-color: var(--rp-danger);
@@ -269,8 +277,9 @@
   border-radius: calc(var(--rp-radius) * 1);
   background-color: var(--rp-field-background, var(--rp-default));
 
-  width: 100%;
-  height: 100%;
+  /* Short of the control by the edge drawn inside it, which this would otherwise paint over. */
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
   scale: 1;
 
   transition:

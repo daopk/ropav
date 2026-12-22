@@ -19,7 +19,7 @@
     width: 100%;
     min-width: 0px;
     cursor: default;
-    padding-inline-start: calc(var(--rp-spacing) * 7);
+    padding-inline-start: calc(var(--rp-spacing) * 6);
     font-size: var(--rp-text-xs);
     line-height: var(--rp-leading, var(--rp-text-xs--line-height));
     text-wrap: wrap;
@@ -34,8 +34,10 @@
     user-select: none;
   }
 
+  /* An option reads lighter than the label over the group, which is the one naming the question. */
   .rp-checkbox__content [data-slot="label"] {
     cursor: var(--rp-cursor-interactive);
+    font-weight: var(--rp-font-weight-normal);
   }
 
   /* Disabled state */
@@ -131,7 +133,7 @@
   border-style: var(--rp-border-style);
   border-width: 1px;
   border-width: var(--rp-border-width-field);
-  --rp-shadow: var(--rp-field-edge), var(--rp-field-shadow);
+  --rp-shadow: var(--checkbox-control-edge), var(--rp-field-shadow);
   box-shadow: var(--rp-ring), var(--rp-shadow);
   --rp-outline-style: none;
   outline-style: none;
@@ -149,6 +151,9 @@
   --checkbox-control-bg-checked: var(--rp-accent);
   --checkbox-control-bg-checked-pressed: var(--rp-accent-hover);
   --checkbox-control-bg-invalid: var(--rp-danger);
+  /* Kept as an inset line in every state, transparent where the fill draws the shape instead, so
+   * it fades as the fill arrives. Dropped outright it would leave the box bare for the first frames. */
+  --checkbox-control-edge: 0 0 0 1px var(--rp-control-line) inset;
   --checkbox-control-border: var(--rp-field-border, var(--rp-border));
   --checkbox-control-border-hover: var(--rp-field-border-hover);
   --checkbox-control-border-checked: transparent;
@@ -164,6 +169,7 @@
   transition:
     var(--rp-motion) background-color 200ms var(--rp-ease-out),
     border-color 200ms var(--rp-ease-out),
+    box-shadow 200ms var(--rp-ease-out),
     transform 100ms var(--rp-ease-out);
 
   cursor: var(--rp-cursor-interactive);
@@ -234,6 +240,7 @@
   /* Selected */
   .rp-checkbox[aria-checked="true"] &,
   .rp-checkbox[data-selected="true"] & {
+    --checkbox-control-edge: 0 0 0 1px transparent inset;
     border-color: var(--checkbox-control-border-checked);
     color: var(--checkbox-control-fg-checked);
 
@@ -247,6 +254,7 @@
 
   /* Indeterminate */
   .rp-checkbox[data-indeterminate="true"] & {
+    --checkbox-control-edge: 0 0 0 1px transparent inset;
     background-color: var(--checkbox-control-bg-checked);
     color: var(--checkbox-control-fg-checked);
   }
@@ -269,6 +277,7 @@
       [data-indeterminate="true"]
     )
     & {
+    --checkbox-control-edge: 0 0 0 1px transparent inset;
     outline-style: var(--rp-outline-style);
     outline-width: 1px;
     outline-color: var(--rp-danger);
@@ -366,7 +375,7 @@
 }
 
 .rp-checkbox--secondary .rp-checkbox__control {
-  --rp-shadow: var(--rp-field-edge);
+  --rp-shadow: var(--checkbox-control-edge);
   box-shadow: var(--rp-ring), var(--rp-shadow);
 
   /* A flat neutral fill erases this box against any surface of the same lightness — a hovered
@@ -381,10 +390,10 @@
   display: inline-flex;
   cursor: inherit;
   align-items: center;
-  gap: calc(var(--rp-spacing) * 3);
+  gap: calc(var(--rp-spacing) * 2);
   font-size: var(--rp-text-sm);
   line-height: var(--rp-leading, var(--rp-text-sm--line-height));
-  font-weight: var(--rp-font-weight-medium);
+  font-weight: var(--rp-font-weight-normal);
   color: var(--rp-foreground);
   --rp-outline-style: none;
   outline-style: none;

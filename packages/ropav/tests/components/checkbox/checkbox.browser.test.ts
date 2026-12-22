@@ -46,7 +46,6 @@ describe("Checkbox (browser)", () => {
   it("leaves the ring off when focus follows a pointer", async () => {
     const { container, unmount } = renderCheckbox();
     const control = slot(container, "checkbox-control");
-    const shadowWhenIdle = getComputedStyle(control).boxShadow;
 
     await userEvent.click(slot(container, "checkbox-content"));
     await nextTick();
@@ -55,7 +54,9 @@ describe("Checkbox (browser)", () => {
 
     await settled(control);
 
-    expect(getComputedStyle(control).boxShadow).toBe(shadowWhenIdle);
+    // The ring by its reach, not the whole shadow against the idle one: the click ticks the box as
+    // well, and a ticked box gives up the edge an empty one is drawn with.
+    expect(getComputedStyle(control).boxShadow).not.toContain("0px 0px 0px 4px");
 
     unmount();
   });

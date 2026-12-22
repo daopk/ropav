@@ -17,4 +17,5 @@
 
 .rp-switch-group--vertical .rp-switch-group__items {
   flex-direction: column;
+  gap: calc(var(--rp-spacing) * 3);
 }

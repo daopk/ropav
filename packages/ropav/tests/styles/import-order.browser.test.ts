@@ -125,9 +125,9 @@ describe("a toggle's error, imported file by file", () => {
 
       // Past the box and the gap after it for Checkbox and Radio, past the track for Switch.
       expect(indents, order).toEqual({
-        checkbox: { description: "28px", error: "28px" },
-        radio: { description: "28px", error: "28px" },
-        switch: { description: "52px", error: "52px" },
+        checkbox: { description: "24px", error: "24px" },
+        radio: { description: "24px", error: "24px" },
+        switch: { description: "48px", error: "48px" },
       });
     }
   });
