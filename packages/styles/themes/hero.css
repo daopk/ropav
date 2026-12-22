@@ -33,6 +33,7 @@
     --rp-radius: 0.5rem;
     --rp-field-radius: calc(var(--rp-radius) * 1.5);
     --rp-component-radius: calc(var(--rp-radius) * 3);
+    --rp-overlay-radius: var(--rp-component-radius);
 
     /* == Light Theme Variables == */
 

@@ -143,6 +143,13 @@
   }
 }
 
+/* A trigger stays pressed for as long as the overlay it opened is up, and one held small sits off
+ * the edge that overlay was lined up with. The pressed fill is what says it is open. After the
+ * sizes, and heavier than each of them, because every one sets a scale of its own. */
+.rp-button[aria-expanded="true"][data-pressed="true"] {
+  transform: none;
+}
+
 .rp-button--md {
   /* No styles as this is the default size */
 }

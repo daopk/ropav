@@ -103,7 +103,7 @@
      * `@theme` block emitted exactly these two declarations here, in this place.
      */
     --rp-border-width-field: var(--rp-field-border-width, var(--rp-border-width));
-    --rp-shadow-overlay: var(--rp-overlay-shadow);
+    --rp-shadow-overlay: var(--rp-overlay-line), var(--rp-overlay-shadow);
 
     /*
      * The one stacking level every portalled overlay sits on, and the only place it is written.

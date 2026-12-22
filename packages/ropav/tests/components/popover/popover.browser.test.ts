@@ -295,13 +295,27 @@ describe("Popover (browser)", () => {
       const popoverRect = popover.getBoundingClientRect();
 
       expect(popover).toHaveAttribute("data-placement", "bottom");
-      expect(popoverRect.top - triggerRect.bottom).toBeCloseTo(8, 0);
+      expect(popoverRect.top - triggerRect.bottom).toBeCloseTo(4, 0);
       // Centred on the trigger, which is what a bare `bottom` placement means — a dropdown's
       // `bottom start` is a choice its menu trigger makes, not the overlay's default.
       expect(popoverRect.left + popoverRect.width / 2).toBeCloseTo(
         triggerRect.left + triggerRect.width / 2,
         0,
       );
+
+      await close(popover);
+      result.unmount();
+    });
+
+    it("stands further out when an arrow has to fit in the gap", async () => {
+      const result = render({ withArrow: true });
+
+      place(result);
+
+      const triggerRect = triggerOf(result).getBoundingClientRect();
+      const popover = await open(result);
+
+      expect(popover.getBoundingClientRect().top - triggerRect.bottom).toBeCloseTo(8, 0);
 
       await close(popover);
       result.unmount();
@@ -319,7 +333,7 @@ describe("Popover (browser)", () => {
       expect(popover).toHaveAttribute("data-placement", "top");
       // Resolved to whole pixels: a popover above its trigger is positioned from the container's
       // bottom edge, so a fractional container height lands the gap within a pixel of the offset.
-      expect(Math.abs(triggerRect.top - popoverRect.bottom - 8)).toBeLessThan(1);
+      expect(Math.abs(triggerRect.top - popoverRect.bottom - 4)).toBeLessThan(1);
 
       await close(popover);
       result.unmount();

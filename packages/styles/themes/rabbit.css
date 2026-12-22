@@ -21,6 +21,7 @@
 
     --rp-component-radius: calc(var(--rp-radius) * 3);
     --rp-field-radius: 1rem;
+    --rp-overlay-radius: var(--rp-component-radius);
     --rp-radius: 0.5rem;
 
     /* Base Colors */

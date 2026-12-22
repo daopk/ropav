@@ -4,10 +4,11 @@
 .rp-popover {
   transform-origin: var(--trigger-anchor-point);
   background-color: var(--rp-overlay);
+  color: var(--rp-overlay-foreground);
   padding: 0px;
   font-size: var(--rp-text-sm);
   line-height: var(--rp-leading, var(--rp-text-sm--line-height));
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-overlay-radius));
   box-shadow: var(--rp-shadow-overlay);
 
   /* Entering animations */
@@ -102,6 +103,10 @@
 /* Popover heading */
 .rp-popover__heading {
   font-weight: var(--rp-font-weight-medium);
+
+  &:not(:last-child) {
+    margin-block-end: var(--rp-spacing);
+  }
 }
 
 /* Popover trigger */

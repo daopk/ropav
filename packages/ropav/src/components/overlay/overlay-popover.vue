@@ -83,6 +83,14 @@ const contentTarget = computed(() => groupContainer.value);
 // surface it sits on — a field, a chip — reads the overlay rather than the page behind it.
 provideSurfaceContext({ variant: computed(() => "default" as const) });
 
+/**
+ * How far the overlay stands off when nobody says.
+ *
+ * Close, so the two read as one control. An arrow needs its own height in the gap, and a submenu is
+ * measured from a row that already sits inside its menu's padding, so both stand further out.
+ */
+const defaultOffset = computed(() => (arrow.value || target.trigger === "SubmenuTrigger" ? 8 : 4));
+
 const { arrowStyle, overlayStyle, placement } = useOverlayPosition({
   arrowBoundaryOffset: () => props.arrowBoundaryOffset,
   arrowRef: arrow,
@@ -93,7 +101,7 @@ const { arrowStyle, overlayStyle, placement } = useOverlayPosition({
   // The overlay is measured to be positioned, so it has to exist before it can be placed. It is
   // rendered while closed only when it is animating out, where the last position still holds.
   maxHeight: undefined,
-  offset: () => props.offset ?? 8,
+  offset: () => props.offset ?? defaultOffset.value,
   onClose: target.state.close,
   overlayRef: element,
   placement: () => props.placement ?? target.placement,

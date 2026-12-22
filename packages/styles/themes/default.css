@@ -41,6 +41,8 @@
     --rp-radius: 0.5rem;
     --rp-field-radius: calc(var(--rp-radius) * 0.75);
     --rp-component-radius: var(--rp-field-radius);
+    /* A row's corner and the padding around it, so the frame's curve runs parallel to the row's. */
+    --rp-overlay-radius: calc(var(--rp-component-radius) + var(--rp-spacing));
 
     /* == Light Theme Variables == */
 
@@ -246,12 +248,20 @@
     --rp-overlay-shadow:
       0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
       0 14px 28px 0 rgba(0, 0, 0, 0.08);
-    /* The edge of an overlay that has an arrow, as a filter over the combined silhouette:
-     * `--rp-overlay-shadow` restated as drop-shadows, so the shadow wraps the arrow too. A theme
-     * whose overlays wear a hairline instead points this at `url(#ropav-overlay-edge)` — the
-     * filter every arrow carries — and colours the line with `--rp-overlay-edge-line`. */
-    --rp-overlay-edge: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.06))
-      drop-shadow(0 -6px 12px rgba(0, 0, 0, 0.03)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.08));
+    /* The hairline a popover-level overlay wears outside its shadow. The shadow alone is too soft
+     * to say where the frame ends over a surface of the same white, which is what a card is. Kept
+     * apart from the shadow because the modal surfaces read that one too, and they sit on a
+     * backdrop that already draws their edge. */
+    --rp-overlay-line: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    /* The edge of an overlay that has an arrow, as a filter over the combined silhouette: the
+     * hairline and `--rp-overlay-shadow` restated as drop-shadows, so both wrap the arrow too. A
+     * drop-shadow has no spread, so the hairline is one blurred by half a pixel, and darker for
+     * what the blur takes out of it. A theme whose hairline runs inside the edge instead points
+     * this at `url(#ropav-overlay-edge)` — the filter every arrow carries — and colours the line
+     * with `--rp-overlay-edge-line`. */
+    --rp-overlay-edge: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.3))
+      drop-shadow(0 2px 8px rgba(0, 0, 0, 0.06)) drop-shadow(0 -6px 12px rgba(0, 0, 0, 0.03))
+      drop-shadow(0 14px 28px rgba(0, 0, 0, 0.08));
     --rp-overlay-edge-line: transparent;
     --rp-field-shadow:
       0 2px 4px 0 rgba(0, 0, 0, 0.02), 0 1px 2px 0 rgba(0, 0, 0, 0.03),
@@ -333,6 +343,7 @@
     /* Shadows */
     --rp-surface-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
     --rp-overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+    --rp-overlay-line: 0 0 #0000; /* The shadow above is already the hairline */
     /* The arrowed overlays' edge: the same hairline, drawn by the filter the arrow carries so it
      * follows the arrow's silhouette as well as the body's. */
     --rp-overlay-edge: url(#ropav-overlay-edge);

@@ -18,7 +18,7 @@ export interface PopoverContentProps {
   class?: string;
   /** Where the popover sits relative to its trigger. @default "bottom" */
   placement?: Placement;
-  /** Distance along the main axis, between the popover and its trigger. @default 8 */
+  /** Distance along the main axis, between the popover and its trigger. @default 4, or 8 with an arrow */
   offset?: number;
   /** Distance along the cross axis. @default 0 */
   crossOffset?: number;

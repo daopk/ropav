@@ -184,7 +184,7 @@ export interface ComboBoxPopoverProps {
   class?: string;
   /** @default "bottom" */
   placement?: Placement;
-  /** Distance from the field, in pixels. @default 8 */
+  /** Distance from the field, in pixels. @default 4 */
   offset?: number;
   /** Shift along the field's edge, in pixels. */
   crossOffset?: number;

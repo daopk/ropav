@@ -89,9 +89,29 @@ describe("Dropdown (browser)", () => {
       const popoverRect = popover.getBoundingClientRect();
 
       expect(popover).toHaveAttribute("data-placement", "bottom");
-      expect(popoverRect.top - triggerRect.bottom).toBeCloseTo(8, 0);
+      expect(popoverRect.top - triggerRect.bottom).toBeCloseTo(4, 0);
       // A logical `bottom start` placement, so its start edge lines up with the trigger's.
       expect(popoverRect.left).toBeCloseTo(triggerRect.left, 0);
+
+      result.unmount();
+    });
+
+    it("leaves its trigger at full size while it is open", async () => {
+      const result = render();
+
+      place(result);
+
+      const trigger = result.getByRole("button", { name: "Menu" });
+      const { width } = measure(trigger);
+
+      const popover = await open(result);
+
+      await settled(trigger);
+
+      // Still pressed, which is what fills it. Shrunk as well, its edge would leave the menu's.
+      expect(trigger).toHaveAttribute("data-pressed", "true");
+      expect(measure(trigger).width).toBeCloseTo(width, 1);
+      expect(popover.getBoundingClientRect().left).toBeCloseTo(measure(trigger).left, 0);
 
       result.unmount();
     });
@@ -136,7 +156,7 @@ describe("Dropdown (browser)", () => {
       const triggerBottom = measure(trigger).bottom;
       const popover = await open(result);
       const maxHeight = Number.parseFloat(popover.style.maxHeight);
-      const available = window.innerHeight - triggerBottom - 8 - 12;
+      const available = window.innerHeight - triggerBottom - 4 - 12;
 
       // Without the cap a long menu would run off the bottom of the window with no way to reach
       // the rest of it.
@@ -901,19 +921,23 @@ describe("Dropdown (browser)", () => {
 
   /*
    * The standalone menu's modifiers size the rows, and reach them here only because the menu builds
-   * its class from the same recipe. Unsized, a row stands as it always has, at the popover's type.
+   * its class from the same recipe. Each stands one step under the control of its size, which the
+   * popover asks for and a menu standing on its own does not.
    */
   describe("size", () => {
     it.each([
-      ["xs", 28, "12px"],
-      [undefined, 36, "14px"],
-      ["lg", 40, "16px"],
+      ["xs", 24, "12px"],
+      [undefined, 32, "14px"],
+      ["lg", 36, "16px"],
     ] as const)("stands a %s row at %ipx with %s type", async (size, height, fontSize) => {
       const result = render({ size });
 
       const popover = await open(result);
       const row = popover.querySelector<HTMLElement>('[data-slot="menu-item"]')!;
+      const label = row.querySelector('[data-slot="label"]')!;
 
+      // The label sets a type of its own, so the row's says nothing about what is read.
+      expect(getComputedStyle(label).fontSize).toBe(fontSize);
       expect({ fontSize: getComputedStyle(row).fontSize, height: row.offsetHeight }).toEqual({
         fontSize,
         height,

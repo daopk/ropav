@@ -36,23 +36,31 @@ subtree that sets its own leaves the fields under it as they were.
 
 ## Corners
 
-Two tokens round the library, and which one a component reads decides what it lines up with.
+Three tokens round the library, and which one a component reads decides what it lines up with.
 
 `--rp-field-radius` rounds the fields: an input, a text area, a select's trigger, a search, number
 or date field. `--rp-component-radius` rounds nearly everything else — buttons, toggle buttons and
-both ends of their groups, tabs and segmented controls, alerts, cards, popovers and menus, and
-chips and tags as well. The larger surfaces cap it at 32px, so a theme that sets it high enough to
-make a button a pill does not make a card a capsule.
+both ends of their groups, tabs and segmented controls, alerts, cards, the rows of a menu or a
+list, and chips and tags as well. The larger surfaces cap it at 32px, so a theme that sets it high
+enough to make a button a pill does not make a card a capsule.
+
+`--rp-overlay-radius` rounds the frame of everything that opens beside its trigger: popovers,
+tooltips, dropdowns, and the lists and calendars the pickers open. It is capped the same way.
 
 The default theme points the second at the first, so a button under a text field meets it corner
-for corner, at every size. The bundled `data-theme` palettes leave it at three steps of
-`--rp-radius`, rounder than their fields. To pair them in a theme of your own, set the one token
-beside the field radius:
+for corner, at every size. It sets the third one spacing step above the second: a row's corner plus
+the padding around the row, so the frame's curve runs parallel to the row's. The bundled
+`data-theme` palettes leave the second at three steps of `--rp-radius`, rounder than their fields,
+and the third equal to it.
+
+Declare all three in a theme of your own, because one left out falls back to the default theme's
+value. To pair them the way the default does:
 
 ```css
 [data-theme="ocean"] {
   --rp-field-radius: 6px;
   --rp-component-radius: var(--rp-field-radius);
+  --rp-overlay-radius: calc(var(--rp-component-radius) + var(--rp-spacing));
 }
 ```
 

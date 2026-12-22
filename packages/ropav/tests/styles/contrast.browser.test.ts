@@ -65,6 +65,13 @@ const PAIRS: readonly Pair[] = [
   { bg: "--rp-surface-secondary", fg: "--rp-muted" },
   { bg: "--rp-surface-tertiary", fg: "--rp-muted" },
   { bg: "--rp-overlay", fg: "--rp-overlay-foreground" },
+  // The tick on the selected row of a menu or a picker's list. A glyph needs 3:1 rather than the
+  // floor text is held to, so the one entry below it is legible all the same.
+  {
+    bg: "--rp-overlay",
+    fg: "--rp-accent-soft-foreground",
+    knownDebt: ["mint/light"], // 4.10
+  },
   { bg: "--rp-field-background", fg: "--rp-field-foreground" },
   { bg: "--rp-field-background", fg: "--rp-field-placeholder" },
   { bg: "--rp-default", fg: "--rp-default-foreground" },

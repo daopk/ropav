@@ -212,10 +212,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background-color: var(--rp-overlay);
+  color: var(--rp-overlay-foreground);
   padding: 0px;
   font-size: var(--rp-text-sm);
   line-height: var(--rp-leading, var(--rp-text-sm--line-height));
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-overlay-radius));
   box-shadow: var(--rp-shadow-overlay);
 
   /* Focus state */
@@ -293,14 +294,23 @@
 
   /* Listbox styles */
   [data-slot="list-box"] {
-    padding: calc(var(--rp-spacing) * 1.5);
+    /* A row here stands one step under the control that opened it: the frame already separates the
+     * list from the field, so the rows have nothing beside them to line up with. */
+    --list-box-item-trim: var(--rp-spacing);
     --rp-outline-style: none;
     outline-style: none;
   }
 
-  [data-slot="list-box-item"] {
-    padding-inline: calc(var(--rp-spacing) * 2.5);
+  /* Rows meet, the way a menu's do. The frame groups them, so a gap would only loosen the list. */
+  [data-slot="list-box"] > * + * {
+    margin-top: 0;
+  }
 
+  [data-slot="list-box"] > [data-slot="separator"][data-orientation="horizontal"] {
+    margin-block: var(--rp-spacing);
+  }
+
+  [data-slot="list-box-item"] {
     /* As the combo-box is single-select, we don't need to animate the checkmark */
     [data-slot="list-box-item-indicator--checkmark"] {
       transition-property: none;

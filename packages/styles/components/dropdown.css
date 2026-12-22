@@ -71,6 +71,12 @@
   &[data-pressed="true"] {
     transform: scale(0.97);
   }
+
+  /* The press outlasts the pointer while the menu is open, and a trigger held small sits off the
+   * edge the menu was lined up with. The fill is what says it is open. */
+  &[aria-expanded="true"][data-pressed="true"] {
+    transform: none;
+  }
 }
 
 /* Similar to select popover styles */
@@ -89,10 +95,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background-color: var(--rp-overlay);
+  color: var(--rp-overlay-foreground);
   padding: 0px;
   font-size: var(--rp-text-sm);
   line-height: var(--rp-leading, var(--rp-text-sm--line-height));
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-overlay-radius));
   box-shadow: var(--rp-shadow-overlay);
 
   /* Focus state */
@@ -172,13 +179,15 @@
    * they sit here rather than on `.rp-dropdown__menu` because `menu.css` is imported after this file
    * and would otherwise win at equal specificity. */
   [data-slot="dropdown-menu"] {
-    gap: calc(var(--rp-spacing) * 0.5);
-    padding: calc(var(--rp-spacing) * 1.5);
+    gap: 0;
+    /* A row here stands one step under the control that opened it: the frame already separates the
+     * menu from the trigger, so the rows have nothing beside them to line up with. */
+    --menu-item-trim: var(--rp-spacing);
     --rp-outline-style: none;
     outline-style: none;
   }
 
-  [data-slot="menu-item"] {
-    padding-inline: calc(var(--rp-spacing) * 2.5);
+  [data-slot="separator"] {
+    margin-block: var(--rp-spacing);
   }
 }

@@ -5,7 +5,7 @@
 .rp-list-box-item {
   position: relative;
   display: flex;
-  min-height: calc(var(--rp-spacing) * 9);
+  min-height: calc(var(--rp-spacing) * 9 - var(--list-box-item-trim, 0px));
   width: 100%;
   align-items: center;
   justify-content: flex-start;
@@ -36,6 +36,10 @@
     overflow-wrap: break-word;
     -webkit-user-select: none;
     user-select: none;
+
+    /* A field's label is medium because it names the control under it. A row's is the row, and
+     * reads at the weight the same words would have without the element around them. */
+    font-weight: var(--rp-font-weight-normal);
   }
 
   /* An icon straight in the item keeps its size while the label beside it wraps, rather than being
@@ -75,7 +79,10 @@
     --rp-ring-offset-color: var(--rp-background);
     --rp-outline-style: none;
     outline-style: none;
-    --rp-ring-offset-width: var(--rp-focus-ring-offset);
+    /* Inside the row rather than around it: rows meet each other and stand close to the frame, so
+     * a ring drawn outwards lands on the next row's words and on the frame's own edge. */
+    --rp-ring-inset: inset;
+    --rp-ring-offset-width: 0px;
     @media (forced-colors: active) {
       outline: 2px solid Highlight;
       outline-offset: 2px;
@@ -104,6 +111,16 @@
   /* Selected state */
   &[aria-selected="true"],
   &[data-selected="true"] {
+    .rp-list-box-item__indicator {
+      color: var(--rp-accent-soft-foreground);
+    }
+
+    /* Only where one row holds the selection. A list taking several stays open while they are
+     * ticked, and a frame as wide as its longest row would breathe at every tick. */
+    .rp-list-box:not([aria-multiselectable="true"]) &,
+    .rp-list-box:not([aria-multiselectable="true"]) & [data-slot="label"] {
+      font-weight: var(--rp-font-weight-medium);
+    }
   }
 
   /* Disabled state */
@@ -216,7 +233,8 @@
 
 /* Danger variant */
 .rp-list-box-item--danger {
-  .rp-list-box-item__indicator {
+  .rp-list-box-item__indicator,
+  &:is([aria-selected="true"], [data-selected="true"]) .rp-list-box-item__indicator {
     color: var(--rp-danger);
   }
 

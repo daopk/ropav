@@ -28,7 +28,7 @@ export interface DropdownPopoverProps {
   class?: string;
   /** Overrides where the popover sits relative to its trigger. */
   placement?: Placement;
-  /** Distance along the main axis, between the popover and its trigger. @default 8 */
+  /** Distance along the main axis, between the popover and its trigger. @default 4, or 8 for a submenu */
   offset?: number;
   /** Distance along the cross axis. @default 0 */
   crossOffset?: number;

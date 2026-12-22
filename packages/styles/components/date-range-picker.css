@@ -83,10 +83,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background-color: var(--rp-overlay);
+  color: var(--rp-overlay-foreground);
   padding: calc(var(--rp-spacing) * 3);
 
   box-shadow: var(--rp-shadow-overlay);
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-overlay-radius));
 
   &[data-focus-visible="true"] {
     --rp-outline-style: none;

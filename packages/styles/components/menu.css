@@ -17,10 +17,10 @@
   overflow: clip;
   padding: var(--rp-spacing);
 
-  /* This makes the separator take up 94% of the width and be centered */
+  /* Edge to edge: out through the menu's own padding, so it divides the frame, not just the rows. */
   [data-slot="separator"] {
-    margin-inline-start: 3%;
-    width: 94%;
+    margin-inline: calc(var(--rp-spacing) * -1);
+    width: calc(100% + var(--rp-spacing) * 2);
   }
 }
 
@@ -28,20 +28,27 @@
    Size variants
    ========================================================================== */
 
-/* A row is as tall as a field of the same size, so a collection standing beside one lines up. */
+/* A row is as tall as a field of the same size, so a menu standing beside one lines up. Inside a
+ * dropdown `--menu-item-trim` takes one step off every size. */
 .rp-menu--xs {
   font-size: var(--rp-text-xs);
   line-height: var(--rp-leading, var(--rp-text-xs--line-height));
 
   [data-slot="menu-item"] {
-    min-height: calc(var(--rp-spacing) * 7);
+    min-height: calc(var(--rp-spacing) * 7 - var(--menu-item-trim, 0px));
     padding-block: var(--rp-spacing);
+  }
+
+  /* A label sets its own type, which is the default size's, so here it has to be told to follow. */
+  [data-slot="menu-item"] [data-slot="label"] {
+    font-size: inherit;
+    line-height: inherit;
   }
 }
 
 .rp-menu--sm {
   [data-slot="menu-item"] {
-    min-height: calc(var(--rp-spacing) * 8);
+    min-height: calc(var(--rp-spacing) * 8 - var(--menu-item-trim, 0px));
     padding-block: var(--rp-spacing);
   }
 }
@@ -51,7 +58,12 @@
   line-height: var(--rp-leading, var(--rp-text-base--line-height));
 
   [data-slot="menu-item"] {
-    min-height: calc(var(--rp-spacing) * 10);
-    padding-block: calc(var(--rp-spacing) * 2);
+    min-height: calc(var(--rp-spacing) * 10 - var(--menu-item-trim, 0px));
+    padding-block: calc(var(--rp-spacing) * 2 - var(--menu-item-trim, 0px) / 2);
+  }
+
+  [data-slot="menu-item"] [data-slot="label"] {
+    font-size: inherit;
+    line-height: inherit;
   }
 }

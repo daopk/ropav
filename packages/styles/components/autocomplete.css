@@ -220,13 +220,14 @@
   overflow: hidden;
   overscroll-behavior: contain;
   background-color: var(--rp-overlay);
+  color: var(--rp-overlay-foreground);
   padding: 0px;
   padding-top: calc(var(--rp-spacing) * 2);
   font-size: var(--rp-text-sm);
   line-height: var(--rp-leading, var(--rp-text-sm--line-height));
   --rp-outline-style: none;
   outline-style: none;
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-overlay-radius));
   box-shadow: var(--rp-shadow-overlay);
 
   &:focus,
@@ -315,22 +316,29 @@
     scrollbar-color: var(--rp-scrollbar-color);
     scrollbar-gutter: var(--rp-scrollbar-gutter);
     overflow-y: auto;
-    padding: calc(var(--rp-spacing) * 1.5);
+    /* A row here stands one step under the control that opened it: the frame already separates the
+     * list from the field, so the rows have nothing beside them to line up with. */
+    --list-box-item-trim: var(--rp-spacing);
     --rp-outline-style: none;
     outline-style: none;
   }
 
-  [data-slot="list-box-item"] {
-    padding-inline: calc(var(--rp-spacing) * 2.5);
+  /* Rows meet, the way a menu's do. The frame groups them, so a gap would only loosen the list. */
+  [data-slot="list-box"] > * + * {
+    margin-top: 0;
+  }
+
+  [data-slot="list-box"] > [data-slot="separator"][data-orientation="horizontal"] {
+    margin-block: var(--rp-spacing);
   }
 
   /* Virtualized rows: react-aria's Virtualizer wraps each row in an absolutely-positioned
    * [role="presentation"] element whose width equals the scroll container's clientWidth
    * (which includes the list-box horizontal padding) while sitting inside the padded content
    * box. Without this, rows overflow the right padding and the hover background reaches the
-   * popover edge. Subtract the horizontal padding (2 × p-1.5 = 12px) to keep rows aligned. */
+   * popover edge. Subtract the horizontal padding (2 × p-1 = 8px) to keep rows aligned. */
   [role="presentation"] > [data-slot="list-box-item"] {
-    width: calc(100% - var(--rp-spacing) * 3);
+    width: calc(100% - var(--rp-spacing) * 2);
   }
 
   /* As the popover closes fast in single-select mode, the default item indicator transition is not even visible - so we disable it only for single-select */

@@ -5,11 +5,12 @@
   max-width: var(--rp-container-xs);
   transform-origin: var(--trigger-anchor-point);
   background-color: var(--rp-overlay);
+  color: var(--rp-overlay-foreground);
   padding: calc(var(--rp-spacing) * 2);
   font-size: var(--rp-text-xs);
   line-height: var(--rp-leading, var(--rp-text-xs--line-height));
   word-break: break-all;
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-overlay-radius));
   box-shadow: var(--rp-shadow-overlay);
 
   /* Entering animations */

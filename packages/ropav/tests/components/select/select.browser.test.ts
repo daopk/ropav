@@ -205,8 +205,8 @@ describe("Select (browser)", () => {
      * `.rp-select--xs` could find them.
      */
     it.each([
-      ["xs", 28, "12px"],
-      ["lg", 40, "16px"],
+      ["xs", 24, "12px"],
+      ["lg", 36, "16px"],
     ] as const)("stands a %s option row at %ipx with %s type", async (size, height, fontSize) => {
       const result = mount({ size });
 

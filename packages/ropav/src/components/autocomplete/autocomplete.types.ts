@@ -84,7 +84,7 @@ export interface AutocompletePopoverProps {
   class?: string;
   /** @default "bottom" */
   placement?: Placement;
-  /** Distance from the trigger, in pixels. @default 8 */
+  /** Distance from the trigger, in pixels. @default 4 */
   offset?: number;
   /** Shift along the trigger's edge, in pixels. */
   crossOffset?: number;

@@ -21,10 +21,10 @@
     margin-top: var(--rp-spacing);
   }
 
-  /* This makes the horizontal separator take up 94% of the width and be centered */
+  /* Edge to edge: out through the list's own padding, so it divides the frame, not just the rows. */
   [data-slot="separator"][data-orientation="horizontal"] {
-    margin-inline-start: 3%;
-    width: 94%;
+    margin-inline: calc(var(--rp-spacing) * -1);
+    width: calc(100% + var(--rp-spacing) * 2);
   }
 }
 
@@ -84,20 +84,26 @@
 
 /* A row is as tall as a field of the same size, so a collection standing beside one lines up.
  * These are a picker's option rows too: Select, ComboBox and Autocomplete hand their size to the
- * list box in their popover. */
+ * list box in their popover, where `--list-box-item-trim` takes one step off every size. */
 .rp-list-box--xs {
   font-size: var(--rp-text-xs);
   line-height: var(--rp-leading, var(--rp-text-xs--line-height));
 
   [data-slot="list-box-item"] {
-    min-height: calc(var(--rp-spacing) * 7);
+    min-height: calc(var(--rp-spacing) * 7 - var(--list-box-item-trim, 0px));
     padding-block: var(--rp-spacing);
+  }
+
+  /* A label sets its own type, which is the default size's, so here it has to be told to follow. */
+  [data-slot="list-box-item"] [data-slot="label"] {
+    font-size: inherit;
+    line-height: inherit;
   }
 }
 
 .rp-list-box--sm {
   [data-slot="list-box-item"] {
-    min-height: calc(var(--rp-spacing) * 8);
+    min-height: calc(var(--rp-spacing) * 8 - var(--list-box-item-trim, 0px));
     padding-block: var(--rp-spacing);
   }
 }
@@ -107,7 +113,12 @@
   line-height: var(--rp-leading, var(--rp-text-base--line-height));
 
   [data-slot="list-box-item"] {
-    min-height: calc(var(--rp-spacing) * 10);
-    padding-block: calc(var(--rp-spacing) * 2);
+    min-height: calc(var(--rp-spacing) * 10 - var(--list-box-item-trim, 0px));
+    padding-block: calc(var(--rp-spacing) * 2 - var(--list-box-item-trim, 0px) / 2);
+  }
+
+  [data-slot="list-box-item"] [data-slot="label"] {
+    font-size: inherit;
+    line-height: inherit;
   }
 }

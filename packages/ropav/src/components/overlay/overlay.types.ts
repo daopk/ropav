@@ -19,7 +19,7 @@ export interface OverlayPopoverProps {
   dataSlot?: string;
   /** Overrides where the overlay sits relative to its trigger. */
   placement?: Placement;
-  /** Distance along the main axis, between the overlay and its trigger. @default 8 */
+  /** Distance along the main axis, between the overlay and its trigger. @default 4, or 8 with an arrow or for a submenu */
   offset?: number;
   /** Distance along the cross axis. @default 0 */
   crossOffset?: number;
