@@ -10,7 +10,7 @@ import "../../../styles/themes/uber.css";
  * A theme pairs its controls with its fields by setting `--rp-component-radius` alone.
  *
  * That is the promise `theming/custom-theme.md` makes under "Corners": a button under a text field,
- * a toggle button, an alert and both ends of either group all read the one token, at every size,
+ * a toggle button and both ends of either group all read the one token, at every size,
  * so pointing it at `--rp-field-radius` is the whole change. Nothing else holds them to it - each
  * stylesheet writes the token out for itself, and a copy that reached for a radius of its own would
  * still draw a rounded control, only one that no longer meets the field above it.
@@ -63,8 +63,12 @@ const cornersIn = (container: HTMLElement) => {
   };
 };
 
-/** What every corner above reads when the token resolves to `radius`, the inner ones squared off. */
-const expected = (radius: number) => {
+/**
+ * What every corner above reads when the token resolves to `radius`, the inner ones squared off.
+ * The alert is a container, which reads `--rp-surface-radius`: one spacing step further out in the
+ * default theme, and the same as the controls in a palette.
+ */
+const expected = (radius: number, container = radius) => {
   const all = [radius, radius, radius, radius];
   const none = [0, 0, 0, 0];
   // Logical in a row, so the start is the left in this left-to-right page.
@@ -74,7 +78,7 @@ const expected = (radius: number) => {
   const columnBottom = [0, 0, radius, radius];
 
   return {
-    alert: all,
+    alert: [container, container, container, container],
     button: all,
     "button group, horizontal": [rowStart, none, rowEnd],
     "button group, vertical": [columnTop, none, columnBottom],
@@ -112,7 +116,7 @@ describe.each(SIZES)("the corners at %s", (size) => {
     const container = render(size);
 
     expect(fieldRadiusIn(container)).toBe(6);
-    expect(cornersIn(container)).toEqual(expected(6));
+    expect(cornersIn(container)).toEqual(expected(6, 10));
   });
 
   it("follow the field's radius when an app moves it on the root", () => {
@@ -123,7 +127,7 @@ describe.each(SIZES)("the corners at %s", (size) => {
     const container = render(size);
 
     expect(fieldRadiusIn(container)).toBe(2);
-    expect(cornersIn(container)).toEqual(expected(2));
+    expect(cornersIn(container)).toEqual(expected(2, 6));
   });
 
   it("stay rounder than the field under a bundled palette", () => {
@@ -153,6 +157,6 @@ describe.each(SIZES)("the corners at %s", (size) => {
     chip.style.setProperty("--rp-component-radius", "32px");
 
     expect(cornersOf(chip)).toEqual([32, 32, 32, 32]);
-    expect(cornersIn(container)).toEqual(expected(6));
+    expect(cornersIn(container)).toEqual(expected(6, 10));
   });
 });

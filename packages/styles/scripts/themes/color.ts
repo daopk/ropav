@@ -876,10 +876,10 @@ export function getColorVariablesForElement(
    * its own lightness: in the dark half `--rp-separator` sat 0.7% from `--rp-surface-secondary`, so a
    * box drawn on the secondary fill had no edge left. */
   vars["--rp-border"] =
-    `color-mix(in oklab, var(--rp-surface-foreground) ${isLight ? "14%" : "7%"}, transparent)`;
+    `color-mix(in oklab, var(--rp-surface-foreground) ${isLight ? "14%" : "20%"}, transparent)`;
 
   vars["--rp-separator"] =
-    `color-mix(in oklab, var(--rp-surface-foreground) ${isLight ? "12%" : "4%"}, transparent)`;
+    `color-mix(in oklab, var(--rp-surface-foreground) ${isLight ? "12%" : "14%"}, transparent)`;
 
   // Field colors
   vars["--rp-field-background"] = getValue(colors.fieldBackground);

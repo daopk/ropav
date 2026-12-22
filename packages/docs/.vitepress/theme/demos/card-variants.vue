@@ -7,6 +7,7 @@ import { Card, CardContent, CardTitle } from "ropav";
     v-for="variant in ['default', 'secondary', 'tertiary'] as const"
     :key="variant"
     class="card"
+    :variant="variant"
   >
     <CardTitle>{{ variant }}</CardTitle>
     <CardContent>Sits one step further back than the one before it.</CardContent>

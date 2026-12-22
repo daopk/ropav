@@ -23,6 +23,7 @@
     --rp-field-radius: 0.25rem;
     --rp-overlay-radius: var(--rp-component-radius);
     --rp-radius: 0.25rem;
+    --rp-surface-radius: var(--rp-component-radius);
 
     /* Base Colors */
     --rp-background: oklch(97.02% 0 0);
@@ -293,7 +294,7 @@
     --rp-segment-foreground: oklch(99.11% 0 0);
 
     /* Borders and separators */
-    --rp-border: color-mix(in oklab, var(--rp-surface-foreground) 7%, transparent);
+    --rp-border: color-mix(in oklab, var(--rp-surface-foreground) 20%, transparent);
     --rp-border-secondary: color-mix(
       in oklab,
       var(--rp-surface) 78%,
@@ -304,7 +305,7 @@
       var(--rp-surface) 66%,
       var(--rp-surface-foreground) 34%
     );
-    --rp-separator: color-mix(in oklab, var(--rp-surface-foreground) 4%, transparent);
+    --rp-separator: color-mix(in oklab, var(--rp-surface-foreground) 14%, transparent);
     --rp-separator-secondary: color-mix(
       in oklab,
       var(--rp-surface) 85%,

@@ -12,7 +12,7 @@ Three tiers, narrowing as they go.
 with a `-foreground` and a derived `-hover` and `-soft`), form fields (`--rp-field-background`,
 `--rp-field-border`, `--rp-field-radius`, …), the line small controls are drawn with
 (`--rp-control-line`), layout knobs (`--rp-spacing`, `--rp-border-width`, `--rp-radius`,
-`--rp-component-radius`, `--rp-overlay-radius`, `--rp-focus-ring-offset`, `--rp-cursor-interactive`), the scrollbar set, and the
+`--rp-component-radius`, `--rp-surface-radius`, `--rp-overlay-radius`, `--rp-focus-ring-offset`, `--rp-cursor-interactive`), the scrollbar set, and the
 shadows. The field and component radii are the pair a theme sets to line its buttons up with its fields — see
 [Corners](/theming/custom-theme#corners).
 

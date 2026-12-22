@@ -182,13 +182,14 @@ function renderTheme(id: ThemeId) {
   const dark = buildVariables(preset, "dark");
 
   const layout = {
-    // Only `default` pairs its components with its fields, and only its overlays step out from
+    // Only `default` pairs its components with its fields, and only its containers step out from
     // them. Emitted for every theme regardless, or `:root`'s values would inherit into a
     // `data-theme` subtree.
     "--rp-component-radius": "calc(var(--rp-radius) * 3)",
     "--rp-field-radius": radiusCssMap[preset.formRadius],
     "--rp-overlay-radius": "var(--rp-component-radius)",
     "--rp-radius": radiusCssMap[preset.radius],
+    "--rp-surface-radius": "var(--rp-component-radius)",
   };
 
   return `/**

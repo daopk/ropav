@@ -33,7 +33,9 @@
   padding-inline: var(--rp-spacing);
   padding-bottom: var(--rp-spacing);
 
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-surface-radius));
+  --rp-shadow: var(--rp-surface-line);
+  box-shadow: var(--rp-ring), var(--rp-shadow);
 
   /* Forced Colors Mode flattens the fill onto the page and strips the shadow, so the container
    * stops having any shape and its contents sit loose on the page. */

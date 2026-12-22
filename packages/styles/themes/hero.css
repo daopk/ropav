@@ -34,6 +34,7 @@
     --rp-field-radius: calc(var(--rp-radius) * 1.5);
     --rp-component-radius: calc(var(--rp-radius) * 3);
     --rp-overlay-radius: var(--rp-component-radius);
+    --rp-surface-radius: var(--rp-component-radius);
 
     /* == Light Theme Variables == */
 
@@ -283,8 +284,8 @@
     --rp-segment-foreground: var(--rp-foreground);
 
     /* Misc Colors */
-    --rp-border: color-mix(in oklab, var(--rp-surface-foreground) 7%, transparent);
-    --rp-separator: color-mix(in oklab, var(--rp-surface-foreground) 4%, transparent);
+    --rp-border: color-mix(in oklab, var(--rp-surface-foreground) 20%, transparent);
+    --rp-separator: color-mix(in oklab, var(--rp-surface-foreground) 14%, transparent);
     --rp-focus: var(--rp-accent);
     --rp-link: var(--rp-foreground);
 

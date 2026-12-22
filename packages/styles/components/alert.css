@@ -11,7 +11,7 @@
   background-color: var(--rp-surface);
   padding-inline: calc(var(--rp-spacing) * 4);
   padding-block: calc(var(--rp-spacing) * 3);
-  --rp-shadow: var(--rp-surface-shadow);
+  --rp-shadow: var(--rp-surface-line), var(--rp-surface-shadow);
   box-shadow: var(--rp-ring), var(--rp-shadow);
 
   /* Forced Colors Mode flattens the fill onto the page and strips the shadow, so the container
@@ -21,7 +21,7 @@
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-surface-radius));
 }
 
 /* Alert elements */

@@ -5,12 +5,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--rp-spacing) * 3);
+  gap: calc(var(--rp-spacing) * 4);
   overflow: visible;
-  padding: calc(var(--rp-spacing) * 4);
-  --rp-shadow: var(--rp-surface-shadow);
+  padding: calc(var(--rp-spacing) * 5);
+  --rp-shadow: var(--rp-surface-line), var(--rp-surface-shadow);
   box-shadow: var(--rp-ring), var(--rp-shadow);
-  border-radius: min(32px, var(--rp-component-radius));
+  border-radius: min(32px, var(--rp-surface-radius));
 }
 
 /* Element - header */
@@ -21,8 +21,8 @@
 
 /* Element - title */
 .rp-card__title {
-  font-size: var(--rp-text-sm);
-  line-height: var(--rp-leading, var(--rp-text-sm--line-height));
+  font-size: var(--rp-text-base);
+  line-height: var(--rp-leading, var(--rp-text-base--line-height));
   --rp-leading: calc(var(--rp-spacing) * 6);
   line-height: calc(var(--rp-spacing) * 6);
   font-weight: var(--rp-font-weight-medium);
@@ -44,6 +44,10 @@
   flex: 1;
   flex-direction: column;
   gap: var(--rp-spacing);
+  /* Stated rather than taken from the page, whose own size is usually the title's: the content
+   * then read as loud as the heading over it. */
+  font-size: var(--rp-text-sm);
+  line-height: var(--rp-leading, var(--rp-text-sm--line-height));
 }
 
 /* Element - footer */
@@ -51,6 +55,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
+  gap: calc(var(--rp-spacing) * 2);
 }
 
 /* Modifier - variant */

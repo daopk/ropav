@@ -256,16 +256,17 @@ A theme only needs to carry colours. Everything keyed on neither the palette nor
 Base colors (`--rp-background`, `--rp-surface`, `--rp-overlay`, `--rp-muted`), interactive and status colors
 (`--rp-accent`, `--rp-success`, `--rp-warning`, `--rp-danger`, each with a `-foreground` and a derived `-hover` and
 `-soft`), form fields (`--rp-field-background`, `--rp-field-border`, `--rp-field-radius`, …), the line small controls are drawn with (`--rp-control-line`), layout knobs
-(`--rp-spacing`, `--rp-border-width`, `--rp-radius`, `--rp-component-radius`, `--rp-overlay-radius`, `--rp-focus-ring-offset`,
+(`--rp-spacing`, `--rp-border-width`, `--rp-radius`, `--rp-component-radius`, `--rp-surface-radius`, `--rp-overlay-radius`, `--rp-focus-ring-offset`,
 `--rp-cursor-interactive`), the scrollbar set, and shadows.
 
 `--rp-field-radius` rounds the fields and `--rp-component-radius` nearly everything else — buttons, toggle
-buttons and their groups' ends, tabs, alerts, surfaces, chips and tags. The default theme sets
+buttons and their groups' ends, tabs, rows, chips and tags. The default theme sets
 `--rp-component-radius: var(--rp-field-radius)`, so a button under a text field meets it corner for
 corner; the bundled palettes leave it at `calc(var(--rp-radius) * 3)`. A theme pairs the two by setting
-that one token on the element that declares the theme. `--rp-overlay-radius` rounds the frame of a
-popover, a tooltip, a dropdown or a picker's list; the default theme sets it one spacing step above
-`--rp-component-radius`, and a theme that declares the others should declare it too.
+that one token on the element that declares the theme. `--rp-surface-radius` rounds what holds
+them - a card, an alert, a table - and `--rp-overlay-radius` the frame of a popover, a tooltip, a
+dropdown or a picker's list; the default theme sets both one spacing step above
+`--rp-component-radius`, and a theme that declares the others should declare these too.
 
 **`themes/default.css` is the source of truth — read it rather than a list in a README**, which goes
 stale the moment a token moves. `themes/shared/tokens.css` holds the rest of what a rule can name
