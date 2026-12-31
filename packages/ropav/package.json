@@ -85,7 +85,7 @@
     "vue-tsc": "catalog:"
   },
   "peerDependencies": {
-    "vue": "^3.6.0-rc.8"
+    "vue": "^3.6.0-rc.21"
   },
   "clean-package": "./clean-package.config.json"
 }
