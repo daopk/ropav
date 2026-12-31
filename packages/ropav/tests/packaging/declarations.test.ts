@@ -19,6 +19,8 @@ import { describe, expect, it } from "vitest";
 
 const stylesDist = path.resolve(import.meta.dirname, "../../../styles/dist");
 
+const ropavDist = path.resolve(import.meta.dirname, "../../dist");
+
 const ELIDED = "/*elided*/";
 
 const declarationsIn = (dir: string): string[] =>
@@ -43,4 +45,20 @@ describe("@ropav/styles declarations", () => {
       expect(gaveUp).toEqual([]);
     },
   );
+});
+
+/*
+ * The compiler emits a specifier as the source wrote it, and `@/` is an alias only this package's
+ * tsconfig knows. In an app it resolves to nothing, and what it named becomes `any`.
+ */
+describe("ropav declarations", () => {
+  const built = fs.existsSync(ropavDist);
+
+  it.skipIf(!built)("import by paths an app can resolve, not by the source's alias", () => {
+    const aliased = declarationsIn(ropavDist)
+      .filter((file) => /["']@\//.test(fs.readFileSync(file, "utf8")))
+      .map((file) => path.relative(ropavDist, file));
+
+    expect(aliased).toEqual([]);
+  });
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts" vapor>
-import type { DragItem, DragPreviewRenderer } from "@/utils/dnd-types";
+import type { DragItem, DragPreviewRenderer } from "../../utils/dnd-types";
 
 import { onScopeDispose, shallowRef, useTemplateRef } from "vue";
 
