@@ -74,6 +74,7 @@
     "@tailwindcss/vite": "catalog:",
     "@tanstack/vue-table": "9.3.1",
     "@vitejs/plugin-vue": "catalog:",
+    "@vue/compiler-vapor": "catalog:",
     "clean-package": "2.2.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",

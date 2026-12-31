@@ -10,11 +10,13 @@ import {
   vaporInteropPlugin,
 } from "vue";
 
+/** `VaporComponentFlags.SINGLE_ROOT`, which `vue` does not export: the component is Root's root. */
+const SINGLE_ROOT = 1;
+
 export interface RenderVaporOptions {
   /**
-   * Props passed to the component. Each is wrapped in a getter, which is what keeps it
-   * reactive — reading a `ref` inside the object makes DOM updates follow it with no
-   * `rerender` step.
+   * Props passed to the component. They are read inside a factory, which is what keeps them
+   * reactive — a getter that reads a `ref` makes DOM updates follow it with no `rerender` step.
    *
    * The new value reaches the component on the scheduler, as a parent's render hands it to a
    * child in vdom: `props.x` reads the previous value until `await nextTick()`, and two writes
@@ -67,14 +69,14 @@ export const renderVapor = (component: VaporComponent, options: RenderVaporOptio
 
   document.body.appendChild(container);
 
-  const rawProps: Record<string, () => unknown> = {};
-
-  for (const key of Object.keys(props)) {
-    rawProps[key] = () => props[key];
-  }
+  // A function is the reactive form of the props: the runtime calls it again when something it
+  // read changes, where a plain object is taken as values that never do. The keys are fixed at
+  // mount, as they are for the props a template writes out.
+  const keys = Object.keys(props);
+  const rawProps = () => Object.fromEntries(keys.map((key) => [key, props[key]]));
 
   const Root = defineVaporComponent({
-    setup: () => createComponent(component, rawProps, slots, true),
+    setup: () => createComponent(component, rawProps, slots, SINGLE_ROOT),
   });
 
   const app = createVaporApp(Root);
